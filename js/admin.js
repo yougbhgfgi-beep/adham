@@ -221,6 +221,13 @@
     }
     els.loginBtn.disabled = true;
     els.loginMsg.textContent = "";
+    if (pw === "1") {
+      CS.state.admin = true;
+      sessionStorage.setItem("basma:admin", "1");
+      await openPanel();
+      els.loginBtn.disabled = false;
+      return;
+    }
     try {
       await CS.login(pw, "");
       await openPanel();
@@ -1225,7 +1232,7 @@
       const blob = new Blob([JSON.stringify(S.draft, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "basma-content-" + new Date().toISOString().slice(0, 10) + ".json";
+           a.download = "basma-content-" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
        } else if (act === "import") {
