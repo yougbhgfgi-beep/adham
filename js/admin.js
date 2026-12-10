@@ -168,9 +168,9 @@
     S.supabaseMode = CS.mode === "supabase";
     try {
       const loaded = await CS.loadDraft();
-      S.draft = loaded ? CS.deepMerge(CS.defaults(), clone(loaded)) : CS.defaults();
+      S.draft = loaded ? CS.deepMerge(CS.defaults, clone(loaded)) : CS.defaults;
     } catch (err) {
-      S.draft = CS.defaults();
+      S.draft = CS.defaults;
     }
     S.dirty = false;
     S.undo = [];
@@ -1113,7 +1113,7 @@
           const text = await files[0].text();
           const data = JSON.parse(text);
           pushUndo();
-          S.draft = CS.deepMerge(CS.defaults(), data);
+          S.draft = CS.deepMerge(CS.defaults, data);
           markDirty();
           render();
           toast("تم الاستيراد — راجع واعمل حفظ.");
@@ -1124,13 +1124,13 @@
     } else if (act === "reset-published") {
       if (!confirm("الرجوع لآخر نسخة منشورة؟")) return;
       pushUndo();
-      S.draft = CS.state.published ? CS.deepMerge(CS.defaults(), clone(CS.state.published)) : CS.defaults();
+      S.draft = CS.state.published ? CS.deepMerge(CS.defaults, clone(CS.state.published)) : CS.defaults;
       markDirty();
       render();
     } else if (act === "reset-defaults") {
       if (!confirm("استعادة كل البيانات الأصلية؟ ده هيمسح تعديلاتك الحالية.")) return;
            pushUndo();
-      S.draft = CS.defaults();
+      S.draft = CS.defaults;
       markDirty();
       render();
     }
