@@ -413,17 +413,14 @@
       "</div></div>"
     ).join("");
 
-    return (
-      card("إدارة الصور", "أدخل روابط صور مباشرة. الروابط تحفظ في بيانات الموقع وتظهر على كل الأجهزة عند النشر — بلا Firebase Storage.",
-        '<div class="admin-row">' +
-        '<button class="ad-btn ad-btn--primary" type="button" data-upload="image" data-multiple="1">' + icon("plus") + " إضافة رابط صورة</button>" +
-        '<span class="ad-help">يدعم رفع أكثر من صورة مرة واحدة — بدون حد أقصى للعدد (حسب التخزين).</span></div>' +
-        '<div class="ad-sep"></div>' +
-        '<div style="display:grid;gap:12px">' + (rows || '<div class="ad-empty">مفيش صور لسه. اضغط «إضافة صورة».</div>') + "</div>") +
-      card("إضافة صورة برابط", "",
-        '<div class="admin-row"><input class="ad-input" id="imgUrlInput" placeholder="https://... أو assets/img/photo.jpg" style="flex:1;min-width:200px" />' +
-        '<button class="ad-btn" type="button" data-action="add-image-url">' + icon("plus") + " إضافة</button></div>")
-    );
+    return card("إدارة الصور", "ارفع الصور مباشرة من جهازك أو معرض الصور، أو أضف رابط صورة مباشر.",
+      '<div class="admin-row">' +
+      '<button class="ad-btn ad-btn--primary" type="button" data-upload="image" data-multiple="1">' + icon("plus") + " رفع صور من الجهاز</button>" +
+      '<span class="ad-help">تقدر تختار صورة أو أكثر من معرض الصور مرة واحدة.</span></div>' +
+      '<div class="admin-row" style="margin-top:10px"><input class="ad-input" id="imgUrlInput" placeholder="أو حط رابط صورة مباشر https://.../image.jpg" style="flex:1;min-width:220px" />' +
+      '<button class="ad-btn" type="button" data-action="add-image-url">' + icon("plus") + " إضافة بالرابط</button></div>" +
+      '<div class="ad-sep"></div>' +
+      '<div style="display:grid;gap:12px">' + (rows || '<div class="ad-empty">مفيش صور لسه. اضغط «رفع صور من الجهاز».</div>') + "</div>");
   }
 
   /* ---------- SONGS ---------- */
@@ -842,57 +839,43 @@
     const kind = btn.dataset.upload;
     const index = btn.dataset.index != null ? Number(btn.dataset.index) : -1;
 
-    const prompts = {
-      image: "أدخل رابط الصورة المباشر (https://...) ",
-      audio: "أدخل رابط الأغنية أو ملف الصوت المباشر (https://...) ",
-      cover: "أدخل رابط صورة غلاف الأغنية (https://...) ",
-      video: "أدخل رابط الفيديو المباشر مثل https://.../video.mp4",
-      poster: "أدخل رابط صورة غلاف الفيديو (https://...) "
-    };
+    const accept = kind === "audio" ? "audio/*" : kind === "video" ? "video/*" : "image/*";
 
-    const url = String(window.prompt(prompts[kind] || "أدخل رابط الملف المباشر") || "").trim();
-    if (!url) return;
-
-    pushUndo();
-
-    if (kind === "image") {
-      if (index < 0) {
-        S.draft.memories.items.push({
-          image: url, alt: "", title: "صورة جديدة", date: new Date().toISOString().slice(0, 10),
-          caption: "", story: "", section: "memories",
-        });
-      } else if (S.draft.memories.items[index]) {
-        S.draft.memories.items[index].image = url;
+    openPicker(accept, (kind === "image" || kind === "audio" || kind === "video") && btn.dataset.multiple === "1", async (files) => {
+      if (!files.length) return;
+      pushUndo();
+      const urls = await uploadFiles(files);
+      for (const url of urls) {
+        if (!url) continue;
+        if (kind === "image") {
+          if (index < 0) {
+            S.draft.memories.items.push({ image: url, alt: "", title: "صورة جديدة", date: new Date().toISOString().slice(0, 10), caption: "", story: "", section: "memories" });
+          } else if (S.draft.memories.items[index]) {
+            S.draft.memories.items[index].image = url;
+          }
+        } else if (kind === "audio") {
+          if (index < 0) {
+            S.draft.music.tracks.push({ id: "track-" + Date.now(), title: "أغنية جديدة", artist: S.draft.couple.first + " & " + S.draft.couple.second, url: url, cover: "", default: false });
+          } else if (S.draft.music.tracks[index]) {
+            S.draft.music.tracks[index].url = url;
+          }
+        } else if (kind === "cover") {
+          if (index >= 0 && S.draft.music.tracks[index]) S.draft.music.tracks[index].cover = url;
+        } else if (kind === "video") {
+          if (index < 0) {
+            S.draft.videos.items.push({ title: "فيديو جديد", description: "", date: new Date().toISOString().slice(0, 10), url: url, poster: "" });
+          } else if (S.draft.videos.items[index]) {
+            S.draft.videos.items[index].url = url;
+          }
+        } else if (kind === "poster") {
+          if (index >= 0 && S.draft.videos.items[index]) S.draft.videos.items[index].poster = url;
+        }
       }
-    } else if (kind === "audio") {
-      if (index < 0) {
-        S.draft.music.tracks.push({
-          id: "track-" + Date.now(), title: "أغنية جديدة",
-          artist: S.draft.couple.first + " & " + S.draft.couple.second,
-          url: url, cover: "", default: false
-        });
-      } else if (S.draft.music.tracks[index]) {
-        S.draft.music.tracks[index].url = url;
-      }
-    } else if (kind === "cover") {
-      if (index >= 0 && S.draft.music.tracks[index]) S.draft.music.tracks[index].cover = url;
-    } else if (kind === "video") {
-      if (index < 0) {
-        S.draft.videos.items.push({
-          title: "فيديو جديد", description: "", date: new Date().toISOString().slice(0, 10),
-          url: url, poster: ""
-        });
-      } else if (S.draft.videos.items[index]) {
-        S.draft.videos.items[index].url = url;
-      }
-    } else if (kind === "poster") {
-      if (index >= 0 && S.draft.videos.items[index]) S.draft.videos.items[index].poster = url;
-    }
-
-    markDirty();
-    render();
-    updateStatus("dirty");
-    toast("تمت إضافة الرابط — اضغط نشر لمشاركته على كل الأجهزة.");
+      markDirty();
+      render();
+      updateStatus("dirty");
+      toast(urls.length ? "تم رفع الملف بنجاح — اضغط نشر لمشاركته على كل الأجهزة." : "تعذّر رفع الملف.", !urls.length);
+    });
   });
 
   /* ---------- action handling ---------- */
