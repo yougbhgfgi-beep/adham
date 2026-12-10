@@ -397,7 +397,7 @@
       '<img class="ad-thumb" src="' + esc(m.image || "") + '" alt="" onerror="this.style.opacity=.2" />' +
       '<div class="ad-preview__meta">' +
       '<input class="ad-input" data-path="memories.items.' + i + '.image" value="' + esc(m.image || "") + '" placeholder="رابط الصورة" />' +
-      `<div class="admin-row"><button class="ad-btn ad-btn--sm" type="button" data-upload="image" data-index="${i}">${icon("image")} رفع / استبدال صورة</button>` +
+      `<div class="admin-row"><button class="ad-btn ad-btn--sm" type="button" data-upload="image" data-index="${i}">${icon("image")} إضافة / استبدال رابط الصورة</button>` +
       `<button class="ad-btn ad-btn--sm" type="button" data-action="preview-image" data-index="${i}">${icon("eye")} معاينة</button></div>` +
       "</div></div>" +
       '<div class="admin-grid">' +
@@ -411,9 +411,9 @@
     ).join("");
 
     return (
-      card("إدارة الصور", "ارفع صورة أو أكثر مرة واحدة. الصور بتظهر في الموقع تلقائيًا في القسم المحدد.",
+      card("إدارة الصور", "أدخل روابط صور مباشرة. الروابط تحفظ في بيانات الموقع وتظهر على كل الأجهزة عند النشر — بلا Firebase Storage.",
         '<div class="admin-row">' +
-        '<button class="ad-btn ad-btn--primary" type="button" data-upload="image" data-multiple="1">' + icon("plus") + " إضافة صورة / صور</button>" +
+        '<button class="ad-btn ad-btn--primary" type="button" data-upload="image" data-multiple="1">' + icon("plus") + " إضافة رابط صورة</button>" +
         '<span class="ad-help">يدعم رفع أكثر من صورة مرة واحدة — بدون حد أقصى للعدد (حسب التخزين).</span></div>' +
         '<div class="ad-sep"></div>' +
         '<div style="display:grid;gap:12px">' + (rows || '<div class="ad-empty">مفيش صور لسه. اضغط «إضافة صورة».</div>') + "</div>") +
@@ -439,7 +439,7 @@
       fieldFull("music.tracks." + i + ".cover", "رابط صورة الغلاف") +
       "</div>" +
       '<div class="admin-row">' +
-      '<button class="ad-btn ad-btn--sm" type="button" data-upload="audio" data-index="' + i + '">' + icon("music") + " رفع / استبدال الأغنية</button>" +
+      '<button class="ad-btn ad-btn--sm" type="button" data-upload="audio" data-index="' + i + '">' + icon("music") + " إضافة / استبدال رابط الأغنية</button>" +
       '<button class="ad-btn ad-btn--sm" type="button" data-upload="cover" data-index="' + i + '">' + icon("image") + " رفع الغلاف</button>" +
       '<button class="ad-btn ad-btn--sm" type="button" data-action="preview-audio" data-index="' + i + '">' + icon("eye") + " تشغيل</button>" +
       '<button class="ad-btn ad-btn--sm' + (t.default ? " ad-btn--ok" : "") + '" type="button" data-action="set-default" data-index="' + i + '">' + icon("star") + " " + (t.default ? "افتراضية" : "اجعلها الافتراضية") + "</button>" +
@@ -470,13 +470,13 @@
       fieldFull("videos.items." + i + ".poster", "صورة الغلاف (اختياري)") +
       fieldFull("videos.items." + i + ".description", "الوصف", "textarea") +
       "</div><div class=\"admin-row\">" +
-      '<button class="ad-btn ad-btn--sm" type="button" data-upload="video" data-index="' + i + '">' + icon("video") + " رفع / استبدال الفيديو</button>" +
+      '<button class="ad-btn ad-btn--sm" type="button" data-upload="video" data-index="' + i + '">' + icon("video") + " إضافة / استبدال رابط الفيديو</button>" +
       '<button class="ad-btn ad-btn--sm" type="button" data-upload="poster" data-index="' + i + '">' + icon("image") + " رفع الغلاف</button>" +
       '<button class="ad-btn ad-btn--sm" type="button" data-action="preview-video" data-index="' + i + '">' + icon("eye") + " مشاهدة</button>" +
       "</div></div></div></div>"
     ).join("");
-    return card("إدارة الفيديوهات", "ارفع MP4 / WebM. الفيديوهات بتتحمّل عند التشغيل فقط (preload=none) عشان الموقع يفضل سريع.",
-      `<div class="admin-row"><button class="ad-btn ad-btn--primary" type="button" data-upload="video" data-multiple="1">${icon("plus")} إضافة فيديو / فيديوهات</button></div>` +
+    return card("إدارة الفيديوهات", "أضف روابط MP4 / WebM مباشرة. الفيديوهات تتحمّل عند التشغيل فقط — بلا Firebase Storage.",
+      `<div class="admin-row"><button class="ad-btn ad-btn--primary" type="button" data-upload="video" data-multiple="1">${icon("plus")} إضافة رابط فيديو</button></div>` +
       `<div class="admin-row" style="margin-top:10px"><input class="ad-input" id="vidUrlInput" placeholder="أو حط رابط فيديو مباشر https://.../video.mp4" style="flex:1;min-width:220px" />` +
       `<button class="ad-btn" type="button" data-action="add-video-url">${icon("plus")} إضافة بالرابط</button></div>` +
       `<div class="ad-sep"></div>` +
@@ -835,65 +835,61 @@
   els.body.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-upload]");
     if (!btn) return;
+
     const kind = btn.dataset.upload;
     const index = btn.dataset.index != null ? Number(btn.dataset.index) : -1;
-    const multiple = btn.dataset.multiple === "1";
-    const accept =
-      kind === "audio" ? "audio/*" :
-      kind === "video" ? "video/*" :
-      "image/*";
 
-    openPicker(accept, multiple, async (files) => {
-      btn.disabled = true;
-      updateStatus("saving", "جاري رفع الملفات…");
-      const urls = await uploadFiles(files);
-      pushUndo();
-      if (!urls.length) {
-        updateStatus("error", "فشل الرفع");
-        btn.disabled = false;
-        return;
+    const prompts = {
+      image: "أدخل رابط الصورة المباشر (https://...) ",
+      audio: "أدخل رابط الأغنية أو ملف الصوت المباشر (https://...) ",
+      cover: "أدخل رابط صورة غلاف الأغنية (https://...) ",
+      video: "أدخل رابط الفيديو المباشر مثل https://.../video.mp4",
+      poster: "أدخل رابط صورة غلاف الفيديو (https://...) "
+    };
+
+    const url = String(window.prompt(prompts[kind] || "أدخل رابط الملف المباشر") || "").trim();
+    if (!url) return;
+
+    pushUndo();
+
+    if (kind === "image") {
+      if (index < 0) {
+        S.draft.memories.items.push({
+          image: url, alt: "", title: "صورة جديدة", date: new Date().toISOString().slice(0, 10),
+          caption: "", story: "", section: "memories",
+        });
+      } else if (S.draft.memories.items[index]) {
+        S.draft.memories.items[index].image = url;
       }
-      if (kind === "image") {
-        if (multiple || index < 0) {
-          urls.forEach((url, k) => {
-            const name = (files[k] && files[k].name || "صورة").replace(/\.[a-z0-9]+$/i, "");
-            S.draft.memories.items.push({
-              image: url, alt: name, title: name, date: new Date().toISOString().slice(0, 10),
-              caption: "", story: "", section: "memories",
-            });
-          });
-        } else {
-          S.draft.memories.items[index].image = urls[0];
-        }
-      } else if (kind === "audio") {
-        if (multiple) {
-          urls.forEach((url, k) => {
-            const name = (files[k] && files[k].name || "أغنية").replace(/\.[a-z0-9]+$/i, "");
-            S.draft.music.tracks.push({ id: "track-" + Date.now() + "-" + k, title: name, artist: S.draft.couple.first + " & " + S.draft.couple.second, url: url, cover: "", default: false });
-          });
-        } else if (index >= 0) {
-          S.draft.music.tracks[index].url = urls[0];
-        }
-      } else if (kind === "cover") {
-        if (index >= 0) S.draft.music.tracks[index].cover = urls[0];
-      } else if (kind === "video") {
-        if (multiple) {
-          urls.forEach((url, k) => {
-            const name = (files[k] && files[k].name || "فيديو").replace(/\.[a-z0-9]+$/i, "");
-            S.draft.videos.items.push({ title: name, description: "", date: new Date().toISOString().slice(0, 10), url: url, poster: "" });
-          });
-        } else if (index >= 0) {
-          S.draft.videos.items[index].url = urls[0];
-        }
-      } else if (kind === "poster") {
-        if (index >= 0) S.draft.videos.items[index].poster = urls[0];
+    } else if (kind === "audio") {
+      if (index < 0) {
+        S.draft.music.tracks.push({
+          id: "track-" + Date.now(), title: "أغنية جديدة",
+          artist: S.draft.couple.first + " & " + S.draft.couple.second,
+          url: url, cover: "", default: false
+        });
+      } else if (S.draft.music.tracks[index]) {
+        S.draft.music.tracks[index].url = url;
       }
-      markDirty();
-      render();
-      updateStatus("dirty");
-      btn.disabled = false;
-      toast("تم رفع الملفات — متنساش الحفظ.");
-    });
+    } else if (kind === "cover") {
+      if (index >= 0 && S.draft.music.tracks[index]) S.draft.music.tracks[index].cover = url;
+    } else if (kind === "video") {
+      if (index < 0) {
+        S.draft.videos.items.push({
+          title: "فيديو جديد", description: "", date: new Date().toISOString().slice(0, 10),
+          url: url, poster: ""
+        });
+      } else if (S.draft.videos.items[index]) {
+        S.draft.videos.items[index].url = url;
+      }
+    } else if (kind === "poster") {
+      if (index >= 0 && S.draft.videos.items[index]) S.draft.videos.items[index].poster = url;
+    }
+
+    markDirty();
+    render();
+    updateStatus("dirty");
+    toast("تمت إضافة الرابط — اضغط نشر لمشاركته على كل الأجهزة.");
   });
 
   /* ---------- action handling ---------- */

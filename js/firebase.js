@@ -281,20 +281,7 @@ window.FirebaseStore = (function () {
   }
 
   async function upload(file) {
-    if (!state.connected) throw new Error("Firebase مش متصل.");
-    const path =
-      "uploads/" +
-      Date.now() +
-      "-" +
-      Math.random().toString(36).slice(2, 8) +
-      "-" +
-      safeName(file.name);
-    try {
-      const snap = await state.storage.ref(path).put(file, { contentType: file.type || undefined });
-      return await snap.ref.getDownloadURL();
-    } catch (err) {
-      throw friendly(err);
-    }
+    throw new Error("تم تعطيل Firebase Storage. استخدم «إضافة بالرابط» للصورة أو الفيديو.");
   }
 
   async function removeByUrl(url) {
