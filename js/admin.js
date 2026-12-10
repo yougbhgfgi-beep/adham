@@ -166,6 +166,7 @@
     els.shell.hidden = false;
     S.serverMode = CS.mode === "server";
     S.firebaseMode = CS.mode === "firebase";
+    S.supabaseMode = CS.mode === "supabase";
     try {
       const loaded = await CS.loadDraft();
       S.draft = loaded ? CS.deepMerge(CS.defaults(), clone(loaded)) : CS.defaults();
@@ -367,12 +368,15 @@
         '<p class="ad-help">وضع التخزين: <b>' +
         (S.firebaseMode ? "Firebase (Firestore + Storage) — كل الأجهزة"
           : S.serverMode ? "سيرفر + قاعدة بيانات (كل الأجهزة)"
+            : S.supabaseMode ? "Supabase (PostgreSQL + Storage) — كل الأجهزة"
             : "تخزين المتصفح (LocalStorage)") + "</b><br>" +
         (S.firebaseMode
           ? "التعديلات والملفات بتتحفظ على Firebase وبتظهر من أي جهاز. الدخول بحساب الأدمن من Firebase Auth."
           : S.serverMode
             ? "التعديلات بتتحفظ على السيرفر وبتظهر من أي جهاز."
-            : "الموقع شغال كملفات ثابتة. لتخزين حقيقي ومشترك من أي جهاز فعّل Firebase أو شغّل السيرفر المرفق: <span class=\"ad-kbd\">start-server.bat</span>") + "</p>")
+            : S.supabaseMode
+              ? "التعديلات والملفات بتتحفظ على Supabase وبتظهر من أي جهاز. الدخول بحساب الأدمن من Supabase Auth."
+              : "الموقع شغال كملفات ثابتة. لتخزين حقيقي ومشترك من أي جهاز فعّل Firebase أو شغّل السيرفر المرفق: <span class=\"ad-kbd\">start-server.bat</span>") + "</p>")
     );
   }
 

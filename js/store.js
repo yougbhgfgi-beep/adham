@@ -93,6 +93,18 @@ window.ContentStore = (function () {
     return !!(FB && FB.configured());
   }
 
+  function supabaseAvailable() {
+    return !!(String(window.SUPABASE_URL || "").trim() && String(window.SUPABASE_ANON_KEY || "").trim());
+  }
+
+  function supabaseHeaders(extra) {
+    return Object.assign({
+      apikey: String(window.SUPABASE_ANON_KEY || ""),
+      Authorization: "Bearer " + String(window.SUPABASE_ANON_KEY || ""),
+      "Content-Type": "application/json"
+    }, extra || {});
+  }
+
   async function request(path, options) {
     const backend = String(window.BACKEND_URL || "").replace(/\/$/, "");
     const url = backend && /^(\/)?api\//.test(path) ? backend + "/" + path.replace(/^\//, "") : path;
@@ -110,6 +122,26 @@ window.ContentStore = (function () {
       throw err;
     }
     return data || {};
+  }
+
+  async function supabaseGet(key) {
+    const base = String(window.SUPABASE_URL || "").replace(/\/$/, "");
+    const res = await fetch(base + "/rest/v1/site_content?key=eq." + encodeURIComponent(key) + "&select=content", {
+      headers: supabaseHeaders()
+    });
+    if (!res.ok) throw new Error("تعذّر قراءة البيانات من Supabase");
+    const rows = await res.json();
+    return Array.isArray(rows) && rows[0] ? rows[0].content : null;
+  }
+
+  async function supabaseSet(key, content) {
+    const base = String(window.SUPABASE_URL || "").replace(/\/$/, "");
+    const res = await fetch(base + "/rest/v1/site_content?on_conflict=key", {
+      method: "POST",
+      headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify([{ key, content, updated_at: new Date().toISOString() }])
+    });
+    if (!res.ok) throw new Error("تعذّر حفظ البيانات في Supabase");
   }
 
   /* ---------- theme & sections ---------- */
@@ -241,6 +273,8 @@ window.ContentStore = (function () {
     /* Firebase أولًا لو الإعدادات موجودة، إلا لو فيه ?mode=server|local */
     if (override === "local") {
       state.mode = "local";
+    } else if (supabaseAvailable()) {
+      state.mode = "supabase";
     } else if (override === "server") {
       state.mode = "server";
     } else if (firebaseAvailable() && location.protocol !== "file:") {
@@ -254,9 +288,17 @@ window.ContentStore = (function () {
       }
     }
 
-    if (!firebaseReady && !override) state.mode = await detectMode();
+    if (!firebaseReady && !override && !supabaseAvailable()) state.mode = await detectMode();
 
-    if (state.mode === "firebase") {
+    if (state.mode === "supabase") {
+      try {
+        publicContent = await supabaseGet("published");
+        state.draft = await supabaseGet("draft");
+      } catch (e) {
+        state.firebaseError = e;
+        publicContent = null;
+      }
+    } else if (state.mode === "firebase") {
       try {
         publicContent = await withTimeout(FB.getPublished(), 10000, "Firebase read");
       } catch (e) {
@@ -271,9 +313,7 @@ window.ContentStore = (function () {
       } catch (e) {
         state.mode = "local";
       }
-    }
-
-    if (state.mode === "local") {
+    } else if (state.mode === "local") {
       publicContent = await resolveMediaUrls(readJSON(LS_PUB));
       state.draft = await resolveMediaUrls(readJSON(LS_DRAFT));
     }
@@ -388,6 +428,9 @@ window.ContentStore = (function () {
   }
 
   async function loadDraft() {
+    if (state.mode === "supabase") {
+      return supabaseGet("draft");
+    }
     if (hasFirebase()) {
       return FB.getDraft();
     }
@@ -399,6 +442,13 @@ window.ContentStore = (function () {
   }
 
   async function save(content, publish) {
+    if (state.mode === "supabase") {
+      await supabaseSet("draft", content);
+      if (publish) await supabaseSet("published", content);
+      state.draft = clone(content);
+      if (publish) state.published = clone(content);
+      return { ok: true, savedAt: Date.now(), mode: "supabase", published: !!publish };
+    }
     if (hasFirebase()) {
       if (publish) await FB.publish(content);
       else await FB.saveDraft(content);

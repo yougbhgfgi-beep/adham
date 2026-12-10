@@ -369,6 +369,26 @@ body.admin-open { overflow: hidden !important; }
   .admin-status span { display: none; }
   .admin-status { padding: 7px; }
 }
+@media (max-width: 520px) {
+  .admin-login { padding: 12px; }
+  .admin-login__card { padding: 24px 16px; border-radius: 18px; }
+  .admin-shell { width: 100%; }
+  .admin-side { position: sticky; top: 0; z-index: 3; }
+  .admin-nav { flex: 1; min-width: 0; }
+  .admin-nav__item { flex: 0 0 auto; }
+  .admin-nav__item span:not(.admin-nav__badge) { display: none; }
+  .admin-nav__item svg { width: 20px; height: 20px; }
+  .admin-side__foot { display: none; }
+  .admin-top { position: sticky; top: 64px; z-index: 2; gap: 8px; }
+  .admin-top h1 { width: 100%; }
+  .admin-top__spacer { display: none; }
+  .admin-body { width: 100%; max-width: 100%; overflow-x: hidden; padding: 12px; }
+  .ad-grid, .ad-row, .ad-preview, .ad-list-item { grid-template-columns: 1fr !important; }
+  .ad-btn { max-width: 100%; }
+  .ad-modal__card { width: calc(100vw - 24px); padding: 14px; }
+  .ad-modal__foot { flex-wrap: wrap; }
+  .ad-modal__foot .ad-btn { flex: 1 1 140px; }
+}
 
 body.admin-open .dock,
 body.admin-open .topbar { display: none !important; }
