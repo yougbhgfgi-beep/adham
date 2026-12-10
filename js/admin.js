@@ -171,10 +171,6 @@
     }
   });
 
-  if (/([?&]admin=1(?:&|$)|#admin$)/.test(location.href)) {
-    setTimeout(showLogin, 300);
-  }
-
   /* ---------- open / close ---------- */
   async function showLogin() {
     root.hidden = false;
@@ -182,18 +178,18 @@
     els.login.hidden = false;
     els.loginMsg.textContent = "";
     els.loginBtn.disabled = false;
-    els.pw.value = "1";
-    els.email.hidden = true;
-    els.emailGap.hidden = true;
+    els.pw.value = "1111111111";
+    els.email.value = "admin@gooo.com";
+    els.email.hidden = false;
+    els.emailGap.hidden = false;
     els.setupBtn.hidden = true;
-    els.loginHint.innerHTML = "مساحة خاصة بإدارة الموقع.<br>اكتبي كلمة مرور الإدارة للمتابعة.";
-    els.pw.placeholder = "كلمة مرور الإدارة";
+    els.loginHint.innerHTML = "مساحة خاصة بإدارة الموقع.<br>ادخل إيميل وباسورد حساب الأدمن Firebase.";
+    els.pw.placeholder = "باسورد الأدمن Firebase";
     document.body.classList.add("admin-open");
 
     try { await CS.ready; } catch (e) { /* ignore */ }
     setTimeout(() => {
-      els.pw.focus({ preventScroll: true });
-      els.pw.select();
+      els.email.focus({ preventScroll: true });
     }, 80);
   }
 
@@ -213,27 +209,27 @@
 
   els.loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const firebase = CS.mode === "firebase";
+    const email = els.email.value.trim();
     const pw = els.pw.value;
+    if (firebase && !email) {
+      els.loginMsg.textContent = "اكتب إيميل الأدمن الأول.";
+      els.email.focus();
+      return;
+    }
     if (!pw) {
-      els.loginMsg.textContent = "اكتبي كلمة مرور الإدارة الأول.";
+      els.loginMsg.textContent = "اكتب باسورد الأدمن الأول.";
       els.pw.focus();
       return;
     }
     els.loginBtn.disabled = true;
     els.loginMsg.textContent = "";
-    if (pw === "1") {
-      CS.state.admin = true;
-      sessionStorage.setItem("basma:admin", "1");
-      await openPanel();
-      els.loginBtn.disabled = false;
-      return;
-    }
     try {
-      await CS.login(pw, "");
+      await CS.login(pw, email);
       await openPanel();
     } catch (err) {
-      els.loginMsg.textContent = err.status === 401 || /wrong/i.test(err.message)
-        ? "كلمة المرور غلط. جرّب تاني."
+      els.loginMsg.textContent = err.status === 401 || /wrong|invalid/i.test(err.message)
+        ? "الإيميل أو الباسورد غلط. جرّب تاني."
         : "تعذّر الدخول: " + (err.message || "خطأ غير معروف");
       els.pw.select();
     } finally {
@@ -1230,7 +1226,7 @@
       undo();
     } else if (act === "export") {
       const blob = new Blob([JSON.stringify(S.draft, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
+           const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
            a.download = "basma-content-" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
@@ -1304,4 +1300,8 @@
     open: showLogin,
     close: () => closePanel(false),
   };
+
+  if (/([?&]admin=1(?:&|$)|#admin$)/.test(location.href)) {
+    setTimeout(showLogin, 300);
+  }
 })();
