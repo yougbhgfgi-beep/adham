@@ -241,9 +241,21 @@ async function handleApi(req, res, url) {
 
   if (route === "upload" && req.method === "POST") {
     const name = String(url.searchParams.get("name") || "file");
-    const ext = path.extname(name).toLowerCase().slice(0, 10);
+    let ext = path.extname(name).toLowerCase().slice(0, 10);
     const allowed = /^\.(jpg|jpeg|png|webp|gif|svg|mp3|m4a|wav|ogg|mp4|webm|mov|json|pdf)$/;
-    if (!allowed.test(ext)) return json(res, 400, { error: "نوع الملف غير مدعوم" });
+
+    if (!allowed.test(ext)) {
+      const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+      const mimeExt = {
+        "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "image/svg+xml": ".svg",
+        "audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/wav": ".wav", "audio/ogg": ".ogg",
+        "video/mp4": ".mp4", "video/webm": ".webm", "video/quicktime": ".mov",
+        "application/json": ".json", "application/pdf": ".pdf"
+      };
+      ext = mimeExt[contentType] || ext;
+    }
+
+    if (!allowed.test(ext)) return json(res, 400, { error: "نوع الملف غير مدعوم أو بدون امتداد معروف" });
     const buf = await readBody(req, MAX_UPLOAD);
     if (!buf.length) return json(res, 400, { error: "ملف فاضي" });
     await fsp.mkdir(UPLOAD_DIR, { recursive: true });
