@@ -5,7 +5,7 @@
    ومن تسجيل دخول الأدمن عبر Firebase Auth.
    ============================================================ */
 
-window.FIREBASE_ENABLED = false;
+window.FIREBASE_ENABLED = true;
 
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyD35lOsFBJxxfpbpL12Y7d3gnfQ9HabpUs",

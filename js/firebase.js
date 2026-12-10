@@ -169,16 +169,11 @@ window.FirebaseStore = (function () {
 
   async function writeContent(name, content) {
     if (!state.connected) throw new Error("Firebase مش متصل.");
-    if (!state.auth.currentUser) {
-      const err = new Error("سجّل دخول الأدمن الأول.");
-      err.status = 401;
-      throw err;
-    }
     try {
       await ref(name).set({
         content: content || {},
         updatedAt: window.firebase.firestore.FieldValue.serverTimestamp(),
-        updatedBy: state.auth.currentUser.uid,
+        updatedBy: "open-editor",
       });
     } catch (err) {
       throw friendly(err);
@@ -287,11 +282,6 @@ window.FirebaseStore = (function () {
 
   async function upload(file) {
     if (!state.connected) throw new Error("Firebase مش متصل.");
-    if (!state.auth.currentUser) {
-      const err = new Error("سجّل دخول الأدمن الأول قبل رفع الملفات.");
-      err.status = 401;
-      throw err;
-    }
     const path =
       "uploads/" +
       Date.now() +

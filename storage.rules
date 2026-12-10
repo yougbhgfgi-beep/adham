@@ -1,13 +1,7 @@
 rules_version = '2';
 
-// ============================================================
-//  قواعد Storage — مجلد uploads فقط
-//  القراءة عامة (الصور/الأغاني/الفيديوهات في الموقع).
-//  الكتابة والحذف للأدمن فقط (نفس adminUid في Firestore).
-// ============================================================
 service firebase.storage {
   match /b/{bucket}/o {
-
     match /uploads/{allPaths=**} {
       allow read, write, delete: if true;
     }
