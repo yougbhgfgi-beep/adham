@@ -78,6 +78,10 @@ window.ContentStore = (function () {
     return state.mode === "firebase";
   }
 
+  function hasSupabase() {
+    return state.mode === "supabase";
+  }
+
   function withTimeout(promise, ms, label) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error((label || "operation") + " timeout")), ms);
@@ -524,6 +528,33 @@ window.ContentStore = (function () {
   async function upload(file) {
     if (hasFirebase()) {
       return FB.upload(file);
+    }
+    if (hasSupabase()) {
+      const base = String(window.SUPABASE_URL || "").replace(/\/$/, "");
+      const safeName = String(file.name || "file")
+        .replace(/[^\w.\-]+/g, "-")
+        .replace(/-+/g, "-")
+        .slice(-80);
+      const ext = safeName.includes(".") ? safeName.slice(safeName.lastIndexOf(".")) : "";
+      const path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ext;
+      const url = base + "/storage/v1/object/media/" + path;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: supabaseHeaders({
+          "Content-Type": file.type || "application/octet-stream",
+          "x-upsert": "true"
+        }),
+        body: file
+      });
+      if (!res.ok) {
+        let message = "تعذّر رفع الملف إلى Supabase Storage";
+        try {
+          const data = await res.json();
+          message = data.message || data.error || message;
+        } catch (e) {}
+        throw new Error(message);
+      }
+      return base + "/storage/v1/object/public/media/" + path;
     }
     if (hasServer()) {
       const data = await request("api/upload?name=" + encodeURIComponent(file.name), {

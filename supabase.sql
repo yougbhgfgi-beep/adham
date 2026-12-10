@@ -31,3 +31,20 @@ begin
     alter publication supabase_realtime add table public.site_content;
   end;
 end $$;
+
+insert into storage.buckets (id, name, public)
+values ('media', 'media', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "open public media read" on storage.objects;
+create policy "open public media read"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'media');
+
+drop policy if exists "open public media write" on storage.objects;
+create policy "open public media write"
+  on storage.objects for all
+  to anon, authenticated
+  using (bucket_id = 'media')
+  with check (bucket_id = 'media');
