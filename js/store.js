@@ -538,27 +538,35 @@ window.ContentStore = (function () {
       const ext = safeName.includes(".") ? safeName.slice(safeName.lastIndexOf(".")) : "";
       const path = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2) + ext;
       const url = base + "/storage/v1/object/media/" + path;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: supabaseHeaders({
-          "Content-Type": file.type || "application/octet-stream",
-          "x-upsert": "true"
-        }),
-        body: file
-      });
-      if (!res.ok) {
+      let res = null;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: supabaseHeaders({
+            "Content-Type": file.type || "application/octet-stream",
+            "x-upsert": "true"
+          }),
+          body: file
+        });
+      } catch (e) {
+        res = null;
+      }
+
+      if (!res || !res.ok) {
         let storageError = "تعذّر رفع الملف إلى Supabase Storage";
-        try {
-          const data = await res.json();
-          storageError = data.message || data.error || storageError;
-        } catch (e) {}
+        if (res) {
+          try {
+            const data = await res.json();
+            storageError = data.message || data.error || storageError;
+          } catch (e) {}
+        }
 
         const dataUrl = /^image\//.test(file.type || "")
           ? await imageToDataUrl(file)
           : await fileToDataUrl(file);
         if (!dataUrl) throw new Error(storageError);
         if (dataUrl.length > 7 * 1024 * 1024) {
-          throw new Error("الملف كبير جدًا للحفظ مباشرة. شغّل setup Supabase Storage أو استخدم ملفًا أصغر من 5 ميجابايت.");
+          throw new Error("الملف كبير جدًا للحفظ مباشرة. استخدم صورة مضغوطة أو فيديوًا أقل من 5 ميجابايت.");
         }
         return dataUrl;
       }
