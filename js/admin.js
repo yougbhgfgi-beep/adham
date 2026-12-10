@@ -87,27 +87,12 @@
   root.hidden = true;
   root.dir = "rtl";
   root.innerHTML =
-    '<div class="admin-login" id="adminLogin">' +
-    '<form class="admin-login__card" id="adminLoginForm" autocomplete="off">' +
-    '<div class="admin-login__icon">' + icon("settings") + "</div>" +
-    "<h2>لوحة التحكم</h2>" +
-    '<p id="adminLoginHint">مساحة خاصة بإدارة الموقع.<br>ادخل كلمة مرور الإدارة للمتابعة.</p>' +
-    '<input class="ad-input" id="adminEmail" type="email" placeholder="إيميل الأدمن" autocomplete="username" hidden />' +
-    '<div id="adminEmailGap" style="height:10px" hidden></div>' +
-    '<input class="ad-input" id="adminPw" type="password" placeholder="كلمة مرور الإدارة" autocomplete="current-password" />' +
-    '<div style="height:10px"></div>' +
-    '<button class="ad-btn ad-btn--primary ad-btn--wide" type="submit" id="adminLoginBtn">دخول</button>' +
-    '<div class="ad-login__error" id="adminLoginMsg" role="alert"></div>' +
-    '<button class="ad-btn ad-btn--ghost ad-btn--sm" type="button" id="adminSetupBtn" style="margin-top:6px" hidden>أول مرة؟ إنشاء حساب الأدمن</button>' +
-    '<button class="ad-btn ad-btn--ghost ad-btn--sm" type="button" id="adminLoginClose" style="margin-top:6px">إغلاق</button>' +
-    "</form></div>" +
-    '<div class="admin-shell" id="adminShell" hidden>' +
+    '<div class="admin-shell" id="adminShell">' +
     '<aside class="admin-side">' +
     '<div class="admin-side__brand"><span class="admin-side__dot">' + icon("star") + "</span><span><b>Basma Admin</b><small>إدارة الموقع</small></span></div>" +
     '<nav class="admin-nav" id="adminNav"></nav>' +
     '<div class="admin-side__foot">' +
     '<button class="ad-btn ad-btn--ghost ad-btn--sm" type="button" data-admin="preview">' + icon("eye") + " معاينة مباشرة</button>" +
-    '<button class="ad-btn ad-btn--danger ad-btn--sm" type="button" data-admin="logout">' + icon("logout") + " تسجيل خروج</button>" +
     "</div></aside>" +
     '<div class="admin-main">' +
     '<header class="admin-top">' +
@@ -123,16 +108,6 @@
   document.body.appendChild(root);
 
   const els = {
-    login: $("#adminLogin", root),
-    loginForm: $("#adminLoginForm", root),
-    loginHint: $("#adminLoginHint", root),
-    email: $("#adminEmail", root),
-    emailGap: $("#adminEmailGap", root),
-    pw: $("#adminPw", root),
-    loginMsg: $("#adminLoginMsg", root),
-    loginBtn: $("#adminLoginBtn", root),
-    setupBtn: $("#adminSetupBtn", root),
-    loginClose: $("#adminLoginClose", root),
     shell: $("#adminShell", root),
     nav: $("#adminNav", root),
     title: $("#adminTitle", root),
@@ -180,88 +155,14 @@
   }
 
   async function closePanel(logout) {
-    if (logout) {
-      await CS.logout();
-    }
     root.hidden = true;
     document.body.classList.remove("admin-open");
     clearTimeout(S.idleTimer);
     clearTimeout(S.autosaveTimer);
-    els.login.hidden = false;
     els.shell.hidden = true;
   }
 
-  els.loginClose.addEventListener("click", () => closePanel(false));
-
-  els.loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const firebase = CS.mode === "firebase";
-    const email = els.email.value.trim();
-    const pw = els.pw.value;
-    if (firebase && !email) {
-      els.loginMsg.textContent = "اكتب إيميل الأدمن الأول.";
-      els.email.focus();
-      return;
-    }
-    if (!pw) {
-      els.loginMsg.textContent = "اكتب باسورد الأدمن الأول.";
-      els.pw.focus();
-      return;
-    }
-    els.loginBtn.disabled = true;
-    els.loginMsg.textContent = "";
-    if (pw === "1") {
-      CS.state.admin = true;
-      sessionStorage.setItem("basma:admin", "1");
-      await openPanel();
-      els.loginBtn.disabled = false;
-      return;
-    }
-    try {
-      await CS.login(pw, email);
-      await openPanel();
-    } catch (err) {
-      els.loginMsg.textContent = err.status === 401 || /wrong|invalid/i.test(err.message)
-        ? "الإيميل أو الباسورد غلط. جرّب تاني."
-        : "تعذّر الدخول: " + (err.message || "خطأ غير معروف");
-      els.pw.select();
-    } finally {
-      els.loginBtn.disabled = false;
-    }
-  });
-
-  els.setupBtn.addEventListener("click", async () => {
-    const email = els.email.value.trim();
-    const pw = els.pw.value;
-    if (!email) {
-      els.loginMsg.textContent = "اكتب إيميل الأدمن الأول.";
-      els.email.focus();
-      return;
-    }
-    if (pw.length < 6) {
-      els.loginMsg.textContent = "كلمة المرور لازم 6 حروف على الأقل (شرط Firebase).";
-      els.pw.focus();
-      return;
-    }
-    if (!confirm("إنشاء حساب الأدمن بالإيميل " + email + "؟\nاحفظ الإيميل والباسورد — هتحتاجهم في كل دخول.")) return;
-    els.setupBtn.disabled = true;
-    els.loginBtn.disabled = true;
-    els.loginMsg.textContent = "جاري إنشاء الحساب…";
-    try {
-      await CS.createAdmin(email, pw);
-      els.loginMsg.textContent = "";
-      await openPanel();
-    } catch (err) {
-      els.loginMsg.textContent = "تعذّر إنشاء الحساب: " + (err.message || "خطأ غير معروف");
-    } finally {
-      els.setupBtn.disabled = false;
-      els.loginBtn.disabled = false;
-    }
-  });
-
   async function openPanel() {
-    els.login.hidden = true;
-    els.login.style.display = "none";
     els.shell.hidden = false;
     S.serverMode = CS.mode === "server";
     S.firebaseMode = CS.mode === "firebase";
@@ -276,7 +177,6 @@
     renderNav();
     render();
     updateStatus("saved");
-    bumpIdle();
   }
 
   /* ---------- nav ---------- */
@@ -376,18 +276,6 @@
       el.style.transform = "translateX(-50%) translateY(20px)";
     }, 2600);
   }
-
-  /* ---------- idle logout ---------- */
-  function bumpIdle() {
-    clearTimeout(S.idleTimer);
-    S.idleTimer = setTimeout(() => {
-      closePanel(true);
-      toast("تم تسجيل الخروج تلقائيًا بعد فترة عدم نشاط.");
-    }, 30 * 60 * 1000);
-  }
-  ["pointerdown", "keydown", "input", "scroll"].forEach((ev) =>
-    root.addEventListener(ev, () => { if (!root.hidden) bumpIdle(); }, { passive: true })
-  );
 
   /* ---------- shared markup helpers ---------- */
   function field(path, label, type, extra) {
@@ -1180,7 +1068,6 @@
     els.modal.hidden = false;
     const v = els.modalCard.querySelector("video, audio");
     if (v) v.play().catch(() => {});
-    $("#adModalClose").addEventListener("click", closeModal);
   }
   function closeModal() {
     const v = els.modalCard.querySelector("video, audio");
@@ -1212,10 +1099,6 @@
       } catch (err) {
         toast("اعمل حفظ الأول قبل المعاينة.", true);
       }
-    } else if (act === "logout") {
-      if (S.dirty && !confirm("فيه تعديلات مش متحفظة. تحب تسجل خروج برضه؟")) return;
-      await closePanel(true);
-      clearTaps();
     } else if (act === "undo") {
       undo();
     } else if (act === "export") {
@@ -1277,6 +1160,7 @@
       e.target.reset();
     } catch (err) {
       msg.className = "ad-err";
+     
       msg.textContent = err.status === 401 ? "كلمة المرور الحالية غلط." : "تعذّر تغيير كلمة المرور: " + (err.message || "");
     }
   });
