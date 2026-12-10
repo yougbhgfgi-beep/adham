@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: basma-love-site
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    healthCheckPath: /api/content
+    envVars:
+      - key: NODE_VERSION
+        value: 24

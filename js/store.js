@@ -94,7 +94,9 @@ window.ContentStore = (function () {
   }
 
   async function request(path, options) {
-    const res = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
+    const backend = String(window.BACKEND_URL || "").replace(/\/$/, "");
+    const url = backend && /^(\/)?api\//.test(path) ? backend + "/" + path.replace(/^\//, "") : path;
+    const res = await fetch(url, Object.assign({ credentials: "omit" }, options || {}));
     let data = null;
     try {
       data = await res.json();
@@ -218,7 +220,9 @@ window.ContentStore = (function () {
   async function detectMode() {
     if (location.protocol === "file:") return "local";
     try {
-      const res = await fetch("api/content", { cache: "no-store" });
+      const backend = String(window.BACKEND_URL || "").replace(/\/$/, "");
+      const probe = backend ? backend + "/api/content" : "api/content";
+      const res = await fetch(probe, { cache: "no-store", mode: "cors" });
       if (res.ok) {
         const type = res.headers.get("content-type") || "";
         if (type.includes("application/json")) return "server";

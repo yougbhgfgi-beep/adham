@@ -116,6 +116,9 @@ function send(res, status, body, headers) {
     {
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "same-origin",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
     },
     headers || {}
   );
@@ -310,6 +313,9 @@ async function serveStatic(req, res, url) {
 
 /* ---------- server ---------- */
 const server = http.createServer(async (req, res) => {
+  if (req.method === "OPTIONS") {
+    return send(res, 204, "", {});
+  }
   let url;
   try {
     url = new URL(req.url, "http://localhost");
