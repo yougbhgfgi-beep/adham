@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pink Love">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE9F1"/>
+      <stop offset=".45" stop-color="#F8B6CD"/>
+      <stop offset=".82" stop-color="#E9809F"/>
+      <stop offset="1" stop-color="#C96884"/>
+    </linearGradient>
+    <radialGradient id="s" cx=".32" cy=".24" r=".7">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="b" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#FFF4F8"/>
+  <path d="M32 55C18 45 7 36 7 25 7 17 13 12 20 12c5 0 9 3 12 7 3-4 7-7 12-7 7 0 13 5 13 13 0 11-11 20-25 30Z" fill="#E9809F" opacity=".45" filter="url(#b)"/>
+  <path d="M32 55C18 45 7 36 7 25 7 17 13 12 20 12c5 0 9 3 12 7 3-4 7-7 12-7 7 0 13 5 13 13 0 11-11 20-25 30Z" fill="url(#g)"/>
+  <path d="M32 55C18 45 7 36 7 25 7 17 13 12 20 12c5 0 9 3 12 7 3-4 7-7 12-7 7 0 13 5 13 13 0 11-11 20-25 30Z" fill="url(#s)"/>
+  <ellipse cx="22" cy="23" rx="6" ry="4" fill="#fff" opacity=".5" transform="rotate(-24 22 23)"/>
+</svg>

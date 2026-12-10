@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// ============================================================
+//  قواعد Firestore — موقع Adham & Rahma
+//  الزوار: يقرأوا النسخة المنشورة فقط.
+//  الأدمن: أول حساب يسجّل دخول وياخد ملكية site/meta.
+// ============================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function metaPath() {
+      return /databases/$(database)/documents/site/meta;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(metaPath())
+        && get(metaPath()).data.adminUid == request.auth.uid;
+    }
+
+    match /site/{doc} {
+      // النسخة المنشورة + بيانات الأدمن متاحة للقراءة، والمسودة للأدمن فقط
+      allow read: if doc == 'published' || doc == 'meta' || isAdmin();
+
+      // أول أدمن بيسجّل دخول بيقدر ينشئ meta مرة واحدة
+      allow create: if isAdmin()
+        || (doc == 'meta' && request.auth != null && !exists(metaPath()));
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "storage.rules",
+      "FIREBASE-SETUP.md",
+      "README.md",
+      "package.json",
+      "start-server.bat",
+      "og-cover.html",
+      "responsive-test.html",
+      "/*.jpg",
+      "**/.*",
+      "**/node_modules/**",
+      "data/**",
+      "server/**",
+      "uploads/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css|json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      }
+    ]
+  }
+}

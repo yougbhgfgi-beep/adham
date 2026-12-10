@@ -1,0 +1,19 @@
+# Local source photos (the deployed copies live in assets/img)
+/*.jpg
+
+# Local design/test helpers, not part of the website
+/og-cover.html
+/responsive-test.html
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+*.log
+
+# Backend runtime data (uploads + database)
+/uploads/
+/data/
+node_modules/
+
+.firebase/
+firebase-debug.log*

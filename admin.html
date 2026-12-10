@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الأدمن - Adham & Rahma</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font-family: Tahoma, Arial, sans-serif; background: #111; color: #f5f5f5; }
+    .box { max-width: 760px; margin: auto; background: #1c1c1e; padding: 24px; border-radius: 12px; border: 1px solid #2e2e32; }
+    h1, h2 { margin-top: 0; color: #fff; }
+    label { display: block; margin: 12px 0 6px; font-size: 14px; color: #d1d1d6; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a3a3c; background: #2c2c2e; color: #fff; font-size: 14px; }
+    textarea { min-height: 90px; resize: vertical; }
+    button { margin-top: 14px; padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .primary { background: #0a84ff; color: #fff; }
+    .secondary { background: #3a3a3c; color: #fff; }
+    .danger { background: #ff453a; color: #fff; padding: 6px 10px; font-size: 12px; margin-top: 0; }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    .item { background: #262629; padding: 10px 12px; border-radius: 8px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .item span { word-break: break-all; font-size: 13px; }
+    .status { margin-top: 14px; padding: 10px; border-radius: 8px; display: none; }
+    .ok { background: rgba(48,209,88,.15); color: #30d158; border: 1px solid #30d158; display: block; }
+    .err { background: rgba(255,69,58,.15); color: #ff453a; border: 1px solid #ff453a; display: block; }
+    .hidden { display: none; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="loginSection">
+      <h1>تسجيل دخول الأدمن</h1>
+      <label for="passwordInput">كلمة المرور</label>
+      <input type="password" id="passwordInput" value="1" autocomplete="current-password" />
+      <button class="primary" id="loginBtn">دخول</button>
+      <div id="loginMsg" class="status"></div>
+    </div>
+
+    <div id="panelSection" class="hidden">
+      <div class="top">
+        <h2>إدارة محتوى الموقع</h2>
+        <button class="secondary" id="logoutBtn">تسجيل خروج</button>
+      </div>
+
+      <label for="heroTitle">العنوان الرئيسي</label>
+      <input type="text" id="heroTitle" />
+
+      <label for="heroText">النص / الرسالة الرئيسية</label>
+      <textarea id="heroText"></textarea>
+
+      <label for="counterDate">تاريخ العداد أو المناسبة</label>
+      <input type="text" id="counterDate" placeholder="مثال: 2026-02-07T19:30:00" />
+
+      <label for="outroText">نص الخاتمة / الإضافات</label>
+      <textarea id="outroText"></textarea>
+
+      <hr style="border-color:#2e2e32;margin:20px 0" />
+      <h2>الصور (روابط مباشرة)</h2>
+      <div class="row">
+        <input type="url" id="imageUrlInput" placeholder="https://example.com/image.jpg" />
+        <button class="secondary" type="button" id="addImageBtn">إضافة صورة</button>
+      </div>
+      <div id="imagesList"></div>
+
+      <hr style="border-color:#2e2e32;margin:20px 0" />
+      <h2>الأغاني / الصوتيات</h2>
+      <div class="row">
+        <input type="url" id="audioUrlInput" placeholder="https://example.com/song.mp3" />
+        <button class="secondary" type="button" id="addAudioBtn">إضافة أغنية</button>
+      </div>
+      <div id="audioList"></div>
+
+      <button class="primary" id="saveAllBtn" style="width:100%;margin-top:22px;padding:12px">حفظ ونشر كل التعديلات</button>
+      <div id="panelMsg" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    const LS_DRAFT = "basma:draft:v1";
+    const LS_PUB = "basma:published:v1";
+    const loginSection = document.getElementById("loginSection");
+    const panelSection = document.getElementById("panelSection");
+    const loginMsg = document.getElementById("loginMsg");
+    const panelMsg = document.getElementById("panelMsg");
+    let images = [];
+    let audios = [];
+
+    function showMsg(el, text, ok) {
+      el.textContent = text;
+      el.className = "status " + (ok ? "ok" : "err");
+    }
+
+    function readJSON(key) {
+      try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (_) { return null; }
+    }
+
+    function renderLists() {
+      document.getElementById("imagesList").innerHTML = images.map((url, idx) =>
+        `<div class="item"><span>${url}</span><button class="danger" data-type="img" data-idx="${idx}">حذف</button></div>`
+      ).join("");
+      document.getElementById("audioList").innerHTML = audios.map((url, idx) =>
+        `<div class="item"><span>${url}</span><button class="danger" data-type="aud" data-idx="${idx}">حذف</button></div>`
+      ).join("");
+    }
+
+    function loadContent() {
+      const data = readJSON(LS_DRAFT) || readJSON(LS_PUB) || {};
+      document.getElementById("heroTitle").value = data.hero?.tagline || "";
+      document.getElementById("heroText").value = data.letter?.paragraphs?.join("\n\n") || "";
+      document.getElementById("counterDate").value = data.couple?.relationshipStart || "";
+      document.getElementById("outroText").value = data.finale?.lastLine || "";
+      images = Array.isArray(data.images) ? data.images : [];
+      audios = Array.isArray(data.music?.tracks) ? data.music.tracks.map(t => t.url).filter(Boolean) : [];
+      renderLists();
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const password = document.getElementById("passwordInput").value;
+      if (password === "1") {
+        sessionStorage.setItem("basma:admin", "1");
+        loginSection.classList.add("hidden");
+        panelSection.classList.remove("hidden");
+        loadContent();
+      } else {
+        showMsg(loginMsg, "كلمة المرور غلط. كلمة المرور هي 1.", false);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("basma:admin");
+      panelSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+      document.getElementById("passwordInput").value = "1";
+    });
+
+    document.getElementById("addImageBtn").addEventListener("click", () => {
+      const input = document.getElementById("imageUrlInput");
+      if (input.value.trim()) { images.push(input.value.trim()); input.value = ""; renderLists(); }
+    });
+
+    document.getElementById("addAudioBtn").addEventListener("click", () => {
+      const input = document.getElementById("audioUrlInput");
+      if (input.value.trim()) { audios.push(input.value.trim()); input.value = ""; renderLists(); }
+    });
+
+    panelSection.addEventListener("click", (e) => {
+      const btn = e.target.closest(".danger");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      if (btn.dataset.type === "img") images.splice(idx, 1);
+      if (btn.dataset.type === "aud") audios.splice(idx, 1);
+      renderLists();
+    });
+
+    document.getElementById("saveAllBtn").addEventListener("click", () => {
+      const draft = readJSON(LS_DRAFT) || readJSON(LS_PUB) || {};
+      draft.hero = draft.hero || {};
+      draft.letter = draft.letter || {};
+      draft.couple = draft.couple || {};
+      draft.finale = draft.finale || {};
+      draft.music = draft.music || {};
+      draft.hero.tagline = document.getElementById("heroTitle").value;
+      draft.letter.paragraphs = document.getElementById("heroText").value.split(/\n\s*\n/).filter(Boolean);
+      draft.couple.relationshipStart = document.getElementById("counterDate").value;
+      draft.finale.lastLine = document.getElementById("outroText").value;
+      draft.images = images;
+      draft.music.tracks = audios.map((url, idx) => ({ id: "track-" + idx, title: "أغنية " + (idx + 1), artist: "Adham ♡ Rahma", url, cover: "", default: idx === 0 }));
+      localStorage.setItem(LS_DRAFT, JSON.stringify(draft));
+      localStorage.setItem(LS_PUB, JSON.stringify(draft));
+      showMsg(panelMsg, "تم الحفظ والنشر بنجاح! افتح الموقع وشوف التحديث.", true);
+    });
+
+    if (sessionStorage.getItem("basma:admin") === "1") {
+      loginSection.classList.add("hidden");
+      panelSection.classList.remove("hidden");
+      loadContent();
+    }
+  </script>
+</body>
+</html>

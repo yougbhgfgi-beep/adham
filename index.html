@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FCE4EC" />
+  <meta name="description" content="عالم Adham و Rahma الصغير… تجربة رومانسية تفاعلية صُنعت بكل الحب." />
+  <meta name="author" content="Adham &amp; Rahma" />
+  <link rel="canonical" href="https://yougbhgfgi-beep.github.io/basma404/" />
+
+  <!-- Open Graph / WhatsApp & social link preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Adham &amp; Rahma" />
+  <meta property="og:locale" content="ar_EG" />
+  <meta property="og:title" content="Adham &amp; Rahma — Our Little World" />
+  <meta property="og:description" content="عالم Adham و Rahma الصغير… تجربة رومانسية تفاعلية صُنعت بكل الحب." />
+  <meta property="og:url" content="https://yougbhgfgi-beep.github.io/basma404/" />
+  <meta property="og:image" content="https://yougbhgfgi-beep.github.io/basma404/assets/og-cover-donia.jpg" />
+  <meta property="og:image:secure_url" content="https://yougbhgfgi-beep.github.io/basma404/assets/og-cover-donia.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Adham &amp; Rahma — عالمنا الصغير" />
+
+  <!-- Twitter / X card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Adham &amp; Rahma — Our Little World" />
+  <meta name="twitter:description" content="عالم Adham و Rahma الصغير… تجربة رومانسية تفاعلية صُنعت بكل الحب." />
+  <meta name="twitter:image" content="https://yougbhgfgi-beep.github.io/basma404/assets/og-cover-donia.jpg" />
+  <meta name="twitter:image:alt" content="Adham &amp; Rahma — عالمنا الصغير" />
+
+  <title>Adham &amp; Rahma — Our Little World</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@300;400;500;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/base.css?v=13" />
+  <link rel="stylesheet" href="css/stages.css?v=13" />
+  <link rel="stylesheet" href="css/site.css?v=13" />
+  <link rel="stylesheet" href="css/admin.css?v=13" />
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-stage="loader">
+
+  <a class="skip-link" href="#main">تجاوزي المقدمة واذهبي للحكاية</a>
+
+  <!-- ============ الخلفية العامة ============ -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__bloom bg__bloom--a"></div>
+    <div class="bg__bloom bg__bloom--b"></div>
+    <div class="bg__bloom bg__bloom--c"></div>
+    <div class="bg__glowline"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__petals" id="bgPetals"></div>
+  </div>
+
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+  <!-- ============ 1) شاشة التحميل ============ -->
+  <section class="stage stage--loader is-active" id="stageLoader" aria-label="شاشة التحميل">
+    <div class="loader">
+      <div class="loader__scene">
+        <div class="loader__orbit" aria-hidden="true">
+          <span class="orbit__ring"></span>
+          <span class="orbit__dot" style="--a:0deg"></span>
+          <span class="orbit__dot" style="--a:120deg"></span>
+          <span class="orbit__dot" style="--a:240deg"></span>
+          <span class="orbit__bf" data-butterfly></span>
+        </div>
+
+        <div class="heart3d" id="loaderHeart">
+          <span class="heart3d__glow"></span>
+          <svg class="heart3d__svg" viewBox="0 0 240 220" role="img" aria-label="قلب نابض">
+            <defs>
+              <linearGradient id="lgHeart" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FFE9F1" />
+                <stop offset=".42" stop-color="#F8B6CD" />
+                <stop offset=".8" stop-color="#E9809F" />
+                <stop offset="1" stop-color="#C96884" />
+              </linearGradient>
+              <radialGradient id="lgHeartShine" cx=".3" cy=".22" r=".6">
+                <stop offset="0" stop-color="#ffffff" stop-opacity=".95" />
+                <stop offset=".55" stop-color="#ffffff" stop-opacity=".18" />
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+              </radialGradient>
+              <filter id="lgHeartBlur" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="12" />
+              </filter>
+            </defs>
+            <path
+              d="M120 205C70 170 20 128 20 82 20 44 50 20 82 20c22 0 36 12 38 24 2-12 16-24 38-24 32 0 62 24 62 62 0 46-50 88-100 123Z"
+              fill="#E9809F" opacity=".5" filter="url(#lgHeartBlur)" />
+            <path
+              d="M120 205C70 170 20 128 20 82 20 44 50 20 82 20c22 0 36 12 38 24 2-12 16-24 38-24 32 0 62 24 62 62 0 46-50 88-100 123Z"
+              fill="url(#lgHeart)" />
+            <path
+              d="M120 205C70 170 20 128 20 82 20 44 50 20 82 20c22 0 36 12 38 24 2-12 16-24 38-24 32 0 62 24 62 62 0 46-50 88-100 123Z"
+              fill="url(#lgHeartShine)" />
+            <ellipse cx="76" cy="66" rx="24" ry="15" fill="#fff" opacity=".38" transform="rotate(-24 76 66)" />
+            <path d="M60 92c6-13 20-19 32-14" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span class="heart3d__beat"></span>
+        </div>
+
+        <span class="loader__rose loader__rose--1" data-rose aria-hidden="true"></span>
+        <span class="loader__rose loader__rose--2" data-rose aria-hidden="true"></span>
+        <span class="loader__rose loader__rose--3" data-rose aria-hidden="true"></span>
+        <div class="loader__sparkles" id="loaderSparkles" aria-hidden="true"></div>
+      </div>
+
+      <div class="loader__copy">
+        <p class="eyebrow">Adham &amp; Rahma — Our Little World</p>
+        <h1 class="loader__title">عالم Adham و Rahma</h1>
+        <p class="loader__phrase" id="loaderPhrase" aria-live="polite">بنجهزلك مفاجأة مش أي كلام 😂❤️</p>
+        <div class="loader__bar" id="loaderBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="نسبة التحميل">
+          <span id="loaderFill"></span>
+        </div>
+        <p class="loader__percent"><span id="loaderPercent">0</span>%</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2) شاشة كلمة السر ============ -->
+  <section class="stage stage--password" id="stagePassword" aria-hidden="true">
+    <div class="pw">
+      <span class="pw__bf pw__bf--a" data-butterfly aria-hidden="true"></span>
+      <span class="pw__bf pw__bf--b" data-butterfly aria-hidden="true"></span>
+
+      <form class="pw__card glass" id="pwForm" autocomplete="off" novalidate>
+        <p class="eyebrow" data-bind="password.kicker">SECRET GARDEN</p>
+        <h2 class="pw__title">
+          <span data-bind="password.title">في عالمنا الصغير…</span>
+          <em data-bind="password.subtitle">لازم تعرفي كلمة السر</em>
+        </h2>
+
+        <div class="pw__buddies" aria-hidden="true">
+          <svg viewBox="0 0 280 168">
+            <defs>
+              <radialGradient id="pwBudA" cx=".35" cy=".25" r=".9">
+                <stop offset="0" stop-color="#FFF7FA" />
+                <stop offset=".6" stop-color="#FBD6E3" />
+                <stop offset="1" stop-color="#F0AFC5" />
+              </radialGradient>
+              <radialGradient id="pwBudB" cx=".35" cy=".25" r=".9">
+                <stop offset="0" stop-color="#FFFDFB" />
+                <stop offset=".6" stop-color="#FCE4EC" />
+                <stop offset="1" stop-color="#E9BFCC" />
+              </radialGradient>
+              <linearGradient id="pwHeartG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#EFA7C1" />
+                <stop offset="1" stop-color="#C96884" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="140" cy="154" rx="88" ry="9" fill="#D9A0A8" opacity=".22" />
+            <g class="buddy buddy--l">
+              <circle cx="76" cy="80" r="45" fill="url(#pwBudA)" />
+              <circle cx="49" cy="52" r="14" fill="#F8C8DC" />
+              <circle cx="103" cy="52" r="14" fill="#F8C8DC" />
+              <ellipse cx="63" cy="84" rx="5.2" ry="6.2" fill="#7E3E53" />
+              <ellipse cx="90" cy="84" rx="5.2" ry="6.2" fill="#7E3E53" />
+              <circle cx="64.4" cy="82" r="1.7" fill="#fff" />
+              <circle cx="91.4" cy="82" r="1.7" fill="#fff" />
+              <path d="M70 97c4 4 8 4 12 0" stroke="#B85C7A" stroke-width="2.4" stroke-linecap="round" fill="none" />
+              <ellipse cx="57" cy="94" rx="6.5" ry="4" fill="#F290AC" opacity=".55" />
+              <ellipse cx="97" cy="94" rx="6.5" ry="4" fill="#F290AC" opacity=".55" />
+              <path d="M117 96c10 2 17 8 20 16" stroke="#F0AFC5" stroke-width="10" stroke-linecap="round" fill="none" />
+            </g>
+            <g class="buddy buddy--r">
+              <circle cx="204" cy="80" r="45" fill="url(#pwBudB)" />
+              <circle cx="178" cy="52" r="14" fill="#FCE4EC" stroke="#E9BFCC" stroke-width="1.4" />
+              <circle cx="231" cy="52" r="14" fill="#FCE4EC" stroke="#E9BFCC" stroke-width="1.4" />
+              <ellipse cx="191" cy="84" rx="5.2" ry="6.2" fill="#7E3E53" />
+              <ellipse cx="218" cy="84" rx="5.2" ry="6.2" fill="#7E3E53" />
+              <circle cx="192.4" cy="82" r="1.7" fill="#fff" />
+              <circle cx="219.4" cy="82" r="1.7" fill="#fff" />
+              <path d="M198 97c4 4 8 4 12 0" stroke="#B85C7A" stroke-width="2.4" stroke-linecap="round" fill="none" />
+              <ellipse cx="184" cy="94" rx="6.5" ry="4" fill="#F290AC" opacity=".45" />
+              <ellipse cx="224" cy="94" rx="6.5" ry="4" fill="#F290AC" opacity=".45" />
+              <path d="M163 96c-10 2-17 8-20 16" stroke="#F4C7D5" stroke-width="10" stroke-linecap="round" fill="none" />
+            </g>
+            <path
+              d="M140 92c-9-14-30-12.5-30 4.4 0 12.7 20.8 21 30 28 9.2-7 30-15.3 30-28 0-16.9-21-18.4-30-4.4Z"
+              fill="url(#pwHeartG)" class="pw__miniheart" />
+            <path d="M126 112c3-5 8-7 12-5" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+
+        <label class="sr-only" for="pwInput">كلمة السر</label>
+        <div class="pw__field">
+          <input
+            id="pwInput"
+            name="password"
+            type="text"
+            inputmode="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="اكتبي كلمة السر هنا…"
+            data-bind-attr="password.placeholder:placeholder"
+            aria-describedby="pwHint pwMsg"
+          />
+          <button class="btn btn--primary pw__submit" id="pwSubmit" type="submit">
+            <span data-bind="password.submitLabel">افتحي قلبي</span>
+          </button>
+        </div>
+
+        <p class="pw__hint" id="pwHint" data-bind="password.hint">
+          تلميح: أسهل كلمة في الدنيا… وهي اللي بينا ❤️
+        </p>
+        <p class="pw__msg" id="pwMsg" role="status" aria-live="polite"></p>
+
+        <button class="pw__forgot" id="pwForgot" type="button" data-bind="password.forgotLabel">
+          نسيتي كلمة السر؟
+        </button>
+      </form>
+
+      <div class="pw__success" id="pwSuccess" aria-hidden="true">
+        <span class="pw__success-bf" data-butterfly></span>
+        <p data-bind="password.successMessage">عرفتك من أول نبضة… يا Rahma ❤️</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3) الهدية + الرسالة ============ -->
+  <section class="stage stage--intro" id="stageIntro" aria-hidden="true">
+    <div class="gift-stage" id="giftStage">
+      <header class="gift-stage__head">
+        <span class="gift-stage__bf" data-butterfly aria-hidden="true"></span>
+        <p class="eyebrow" data-bind="gift.kicker">A LITTLE SOMETHING FOR YOU</p>
+        <h2 class="gift-stage__title" data-bind="gift.title">فيه حاجة مستنياك…</h2>
+        <p class="gift-stage__hint" id="giftHint" data-bind="gift.hint">دوسي على الهدية وشوفي اللي جواها</p>
+      </header>
+
+      <div class="gift-scene" id="giftScene">
+        <div class="gift-halo" aria-hidden="true"></div>
+        <div class="gift" id="gift" role="button" tabindex="0" aria-label="افتحي صندوق الهدية">
+          <div class="gift__shadow" aria-hidden="true"></div>
+          <div class="gift__box">
+            <div class="gift__face gift__face--front">
+              <span class="gift__ribbon gift__ribbon--v"></span>
+              <span class="gift__shine"></span>
+            </div>
+            <div class="gift__face gift__face--back"><span class="gift__ribbon gift__ribbon--v"></span></div>
+            <div class="gift__face gift__face--left"><span class="gift__ribbon gift__ribbon--h"></span></div>
+            <div class="gift__face gift__face--right"><span class="gift__ribbon gift__ribbon--h"></span></div>
+            <div class="gift__inside" aria-hidden="true"></div>
+            <div class="gift__hearts" id="giftHearts" aria-hidden="true"></div>
+          </div>
+
+          <div class="gift__lid" id="giftLid">
+            <div class="gift__lid-top">
+              <span class="gift__ribbon gift__ribbon--v"></span>
+              <span class="gift__ribbon gift__ribbon--h"></span>
+            </div>
+            <div class="gift__lid-lip"></div>
+            <div class="gift__bow" aria-hidden="true">
+              <span class="bow__loop bow__loop--l"></span>
+              <span class="bow__loop bow__loop--r"></span>
+              <span class="bow__knot"></span>
+              <span class="bow__tail bow__tail--l"></span>
+              <span class="bow__tail bow__tail--r"></span>
+            </div>
+            <span class="gift__rose" data-rose aria-hidden="true"></span>
+          </div>
+
+          <span class="gift__tag" id="giftTag">إلى Rahma</span>
+      <span class="gift__spark gift__spark--a" aria-hidden="true">✦</span>
+      <span class="gift__spark gift__spark--b" aria-hidden="true">✦</span>
+      <span class="gift__spark gift__spark--c" aria-hidden="true">✦</span>
+        </div>
+      </div>
+
+      <p class="gift-stage__foot" aria-hidden="true">
+        <span data-bind="couple.firstLatin">Adham</span>
+        <span class="gift-stage__amp">♥</span>
+        <span data-bind="couple.secondLatin">Rahma</span>
+      </p>
+    </div>
+
+    <div class="letter-stage" id="letterStage" aria-hidden="true">
+      <article class="letter" id="letter" tabindex="0" aria-label="رسالة حب">
+        <span class="letter__corner letter__corner--tl" data-rose aria-hidden="true"></span>
+        <span class="letter__corner letter__corner--br" data-rose aria-hidden="true"></span>
+        <div class="letter__seal" aria-hidden="true">
+          <svg viewBox="0 0 48 44"><path d="M24 41C14 34 4 26 4 16.5 4 9 10 4 16.5 4 20 4 22.8 6.4 24 9c1.2-2.6 4-5 7.5-5C38 4 44 9 44 16.5 44 26 34 34 24 41Z" fill="#B85C7A"/><path d="M15 17c2-4 6-5.5 9-4" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <p class="letter__to eyebrow" data-bind="letter.to">To Rahma, always</p>
+        <h2 class="letter__title" data-bind="letter.title">حبيبتي،</h2>
+        <div class="letter__body" id="letterBody" aria-live="polite"></div>
+        <div class="letter__sign" id="letterSign">
+          <span class="letter__sign-heart" aria-hidden="true">♥</span>
+          <span class="letter__sign-text">
+            <span data-bind="letter.signature">دايمًا ليكي،</span>
+            <em data-bind="letter.signatureName">Adham</em>
+          </span>
+        </div>
+        <p class="letter__date" aria-hidden="true" data-bind="letter.dateLabel">14 فبراير</p>
+        <button class="btn btn--primary letter__cta" id="letterCta" type="button" data-bind="letter.cta">
+          افتحي حكايتنا ❤️
+        </button>
+        <p class="letter__hint" id="letterHint" data-bind="letter.hint">دوسي على الورقة لو عايزة الرسالة تظهر كلها مرة واحدة</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 4) الموقع ============ -->
+  <div class="site" id="site" aria-hidden="true">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#hero">
+        <span class="brand__mark" data-butterfly aria-hidden="true"></span>
+        <span class="brand__text">
+          <strong>ADHAM &amp; RAHMA</strong>
+          <small>our little world</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="أقسام الحكاية">
+        <a href="#hero">حكايتنا</a>
+        <a href="#time">وقتنا</a>
+        <a href="#music">لحنّا</a>
+        <a href="#videos">فيديوهاتنا</a>
+        <a href="#memories">ذكرياتنا</a>
+        <a href="#journey">خريطتنا</a>
+        <a href="#quiz">لعبتنا</a>
+        <a href="#teddy">دبدوبنا</a>
+      </nav>
+      <button class="sound" id="soundToggle" type="button" aria-pressed="false" aria-label="تشغيل الموسيقى">
+        <svg class="sound__on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span class="sound__dot" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main id="main">
+      <!-- ===== البداية ===== -->
+      <section class="hero" id="hero" aria-labelledby="heroNames">
+        <div class="hero__ambient" aria-hidden="true">
+          <span class="hero__rose hero__rose--1" data-rose></span>
+          <span class="hero__rose hero__rose--2" data-rose></span>
+          <span class="hero__rose hero__rose--3" data-rose></span>
+          <span class="hero__bf hero__bf--1" data-butterfly></span>
+          <span class="hero__bf hero__bf--2" data-butterfly></span>
+          <span class="hero__ring"></span>
+        </div>
+
+        <div class="hero__inner">
+          <p class="eyebrow hero__eyebrow" data-bind="hero.kicker">OUR LITTLE WORLD</p>
+          <h1 class="hero__names" id="heroNames">
+            <span class="hero__name hero__name--first" data-bind="couple.first">Adham</span>
+            <span class="hero__heart" role="img" aria-label="قلب بين الاسمين">
+              <svg viewBox="0 0 130 118" aria-hidden="true">
+                <defs>
+                  <linearGradient id="heroHeartG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#FBD3E1" />
+                    <stop offset=".5" stop-color="#EF9DBC" />
+                    <stop offset="1" stop-color="#B85C7A" />
+                  </linearGradient>
+                </defs>
+                <path d="M65 110C38 91 11 68 11 43 11 23 27 10 44 10c12 0 18.6 6.8 21 13 2.4-6.2 9-13 21-13 17 0 33 13 33 33 0 25-27 48-54 67Z" fill="url(#heroHeartG)" />
+                <ellipse cx="42" cy="36" rx="13" ry="8" fill="#fff" opacity=".4" transform="rotate(-22 42 36)" />
+              </svg>
+              <span class="hero__heart-bf" data-butterfly aria-hidden="true"></span>
+            </span>
+            <span class="hero__name hero__name--second" data-bind="couple.second">Rahma</span>
+          </h1>
+          <p class="hero__line" data-bind="hero.tagline">ومن هنا بدأت أجمل حكاية.</p>
+          <p class="hero__sub">
+            <span data-bind="hero.sincePrefix">حكايتنا بدأت في</span>
+            <span class="hero__since" id="heroSince">14 فبراير 2022</span>
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#time" data-bind="hero.ctaPrimary">يلا نعيش الحكاية</a>
+            <a class="btn btn--ghost" href="#memories" data-bind="hero.ctaSecondary">افتكري معايا</a>
+          </div>
+        </div>
+
+        <a class="hero__scroll" href="#time" aria-label="انزلي لوقتنا">
+          <span data-bind="hero.scrollHint">مرّي لتحت</span>
+          <i aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <!-- ===== العداد ===== -->
+      <section class="section section--time" id="time" aria-labelledby="timeTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="counter.kicker">OUR TIME</p>
+          <h2 class="section__title" id="timeTitle" data-bind="counter.title">كل ثانية معاكي حكاية.</h2>
+          <p class="section__lede">
+            <span data-bind="counter.lede">من أول يوم… وإحنا بنكتب حكاية مش بتخلص.</span>
+            <span class="since-chip" id="sinceChip">من 14 فبراير 2022</span>
+          </p>
+        </div>
+
+        <div class="counter reveal" id="counter" style="--d:.08s">
+          <div class="counter__card counter__card--accent">
+            <span class="counter__num" id="cYears">00</span>
+            <span class="counter__label" data-bind="counter.units.0">سنوات</span>
+            <span class="counter__sheen" aria-hidden="true"></span>
+          </div>
+          <div class="counter__card">
+            <span class="counter__num" id="cMonths">00</span>
+            <span class="counter__label" data-bind="counter.units.1">شهور</span>
+          </div>
+          <div class="counter__card">
+            <span class="counter__num" id="cWeeks">00</span>
+            <span class="counter__label" data-bind="counter.units.2">أسابيع</span>
+          </div>
+          <div class="counter__card">
+            <span class="counter__num" id="cDays">00</span>
+            <span class="counter__label" data-bind="counter.units.3">أيام</span>
+          </div>
+          <div class="counter__card">
+            <span class="counter__num" id="cHours">00</span>
+            <span class="counter__label" data-bind="counter.units.4">ساعات</span>
+          </div>
+          <div class="counter__card">
+            <span class="counter__num" id="cMinutes">00</span>
+            <span class="counter__label" data-bind="counter.units.5">دقايق</span>
+          </div>
+          <div class="counter__card counter__card--seconds">
+            <span class="counter__num" id="cSeconds">00</span>
+            <span class="counter__label" data-bind="counter.units.6">ثواني</span>
+            <span class="counter__pulse" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p class="counter__note reveal" style="--d:.16s" data-bind="counter.note">العداد شغال دلوقتي… وقلبي كمان.</p>
+      </section>
+
+      <!-- ===== البداية ===== -->
+      <section class="section section--music" id="music" aria-labelledby="musicTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="music.kicker">VINTAGE CASSETTE</p>
+          <h2 class="section__title" id="musicTitle" data-bind="music.title">شريط ذكرياتنا</h2>
+          <p class="section__lede" data-bind="music.lede">لحن هادي، كوباية قهوة، وإنتي جنبي… كفاية.</p>
+        </div>
+
+        <div class="cassette-wrap reveal" style="--d:.08s">
+          <div class="cassette" id="cassette">
+            <span class="cassette__screw cassette__screw--tl" aria-hidden="true"></span>
+            <span class="cassette__screw cassette__screw--tr" aria-hidden="true"></span>
+            <span class="cassette__screw cassette__screw--bl" aria-hidden="true"></span>
+            <span class="cassette__screw cassette__screw--br" aria-hidden="true"></span>
+
+            <div class="cassette__label">
+              <span class="cassette__side" data-bind="music.side">SIDE A · NO. 01</span>
+              <div class="cassette__meta">
+                <h3 id="songTitle" data-bind="music.songTitle">بيت معاه</h3>
+          <p id="songArtist" data-bind="music.artist">Adham ♡ Rahma</p>
+              </div>
+          <span class="cassette__scribble" aria-hidden="true">♡</span>
+            </div>
+
+            <div class="cassette__window">
+              <div class="reel reel--l" aria-hidden="true">
+                <span class="reel__spokes"></span>
+                <span class="reel__hub"></span>
+              </div>
+              <div class="cassette__tape" aria-hidden="true"></div>
+              <div class="reel reel--r" aria-hidden="true">
+                <span class="reel__spokes"></span>
+                <span class="reel__hub"></span>
+              </div>
+              <span class="cassette__glass" aria-hidden="true"></span>
+            </div>
+
+            <div class="cassette__controls">
+              <button class="cassette__play" id="cassettePlay" type="button" aria-pressed="false" aria-label="تشغيل الموسيقى">
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 1 1.1 1.6 1.9 1L20 13c.8-.5.8-1.6 0-2.1L9.9 4.6C9.1 4 8 4.6 8 5.6Z" fill="currentColor"/></svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></svg>
+                <span class="cassette__play-label" id="cassettePlayLabel">PLAY</span>
+              </button>
+
+              <div class="cassette__track">
+                <div class="cassette__progress" id="trackProgress" role="progressbar" aria-label="تقدم الأغنية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span id="trackFill"></span>
+                  <i class="cassette__head" id="trackHead" aria-hidden="true"></i>
+                </div>
+                <div class="cassette__times">
+                  <span id="trackElapsed">00:00</span>
+                  <span id="trackTotal">01:12</span>
+                </div>
+              </div>
+
+              <div class="cassette__vol" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <p class="cassette__hint" id="musicHint" data-bind="music.hint">المسي الشاشة… والأغنية هتبدأ لوحدها.</p>
+          <div class="playlist" id="trackList" aria-label="قائمة الأغاني"></div>
+        </div>
+      </section>
+
+      <!-- ===== الفيديوهات ===== -->
+      <section class="section section--videos" id="videos" aria-labelledby="videosTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="videos.kicker">OUR VIDEOS</p>
+          <h2 class="section__title" id="videosTitle" data-bind="videos.title">فيديوهات ذكرياتنا</h2>
+          <p class="section__lede" data-bind="videos.lede">لحظات صغيرة محفوظة… بتتحرك من جديد.</p>
+        </div>
+        <div class="video-grid reveal" id="videoGrid"></div>
+        <p class="journey__hint reveal" data-bind="videos.hint">دوسي على أي فيديو يشغّل الذكرى.</p>
+      </section>
+
+      <!-- ===== الذكريات ===== -->
+      <section class="section section--memories" id="memories" aria-labelledby="memoriesTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="memories.kicker">OUR MEMORIES</p>
+          <h2 class="section__title" id="memoriesTitle" data-bind="memories.title">ألبوم ذكرياتنا</h2>
+          <p class="section__lede" data-bind="memories.lede">كل صورة… حكاية صغيرة معلّقة على خيط من ذهب.</p>
+        </div>
+
+        <div class="album reveal" id="album" style="--d:.08s">
+          <svg class="album__thread" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="threadG" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#D9A0A8" stop-opacity=".15" />
+                <stop offset=".2" stop-color="#D9A0A8" stop-opacity=".85" />
+                <stop offset=".8" stop-color="#D9A0A8" stop-opacity=".85" />
+                <stop offset="1" stop-color="#D9A0A8" stop-opacity=".15" />
+              </linearGradient>
+            </defs>
+            <path d="M-20 80C180 30 380 150 600 84 820 20 1020 140 1220 70" fill="none" stroke="url(#threadG)" stroke-width="2" />
+            <path d="M-20 96C180 46 380 166 600 100 820 36 1020 156 1220 86" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" />
+          </svg>
+          <span class="album__rose album__rose--a" data-rose aria-hidden="true"></span>
+          <span class="album__rose album__rose--b" data-rose aria-hidden="true"></span>
+          <div class="album__items" id="albumItems"></div>
+        </div>
+
+        <p class="album__hint reveal">دوسي على أي صورة… تفتحلك ذكرى كاملة.</p>
+      </section>
+
+      <!-- ===== خريطة الحب ===== -->
+      <section class="section section--journey" id="journey" aria-labelledby="journeyTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="journey.kicker">OUR LOVE MAP</p>
+          <h2 class="section__title section__title--latin" id="journeyTitle" data-bind="journey.title">Our Journey Together</h2>
+          <p class="section__lede" data-bind="journey.lede">خريطة صغيرة… لمشوار كبير لسه في أوله.</p>
+        </div>
+
+        <div class="journey-wrap reveal">
+          <div class="journey__bf" data-butterfly aria-hidden="true"></div>
+          <ol class="journey" id="journeyList"></ol>
+        </div>
+        <p class="journey__hint reveal" data-bind="journey.hint">دوسي على أي محطة… كل واحدة فيها حكاية.</p>
+      </section>
+
+      <!-- ===== العداد ===== -->
+      <section class="section section--quiz" id="quiz" aria-labelledby="quizTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="quiz.kicker">LOVE QUIZ</p>
+          <h2 class="section__title" id="quizTitle" data-bind="quiz.title">قد إيه تعرفيني؟</h2>
+          <p class="section__lede" data-bind="quiz.lede">خمس أسئلة صغيرة… ومفاجأة على قد قلبك.</p>
+        </div>
+
+        <div class="quiz glass reveal" id="quizCard" style="--d:.08s">
+          <div class="quiz__bar-wrap">
+            <div class="quiz__bar"><span id="quizBar"></span></div>
+            <div class="quiz__meta">
+              <span id="quizCount">سؤال 1 من 5</span>
+          <span class="quiz__score" id="quizScore" aria-live="polite">♥ 0</span>
+            </div>
+          </div>
+          <div class="quiz__body" id="quizBody"></div>
+        </div>
+      </section>
+
+      <!-- ===== البداية ===== -->
+      <section class="section section--teddy" id="teddy" aria-labelledby="teddyTitle">
+        <div class="section__head reveal">
+          <p class="eyebrow" data-bind="teddy.kicker">TEDDY SURPRISE</p>
+          <h2 class="section__title" id="teddyTitle" data-bind="teddy.title">دبدوب وقلبه…</h2>
+          <p class="section__lede" data-bind="teddy.lede">فيه حد هنا مستني يقولك حاجة.</p>
+        </div>
+
+        <div class="teddy-wrap reveal" id="teddyWrap">
+          <span class="teddy__bf teddy__bf--a" data-butterfly aria-hidden="true"></span>
+          <span class="teddy__bf teddy__bf--b" data-butterfly aria-hidden="true"></span>
+
+          <div class="teddy__speech" id="teddySpeech" role="status" aria-live="polite">
+            <p id="teddyMsg"></p>
+            <span class="teddy__speech-tail" aria-hidden="true"></span>
+          </div>
+
+          <button class="teddy" id="teddyBtn" type="button" aria-label="دبدوب المفاجأة — اضغطي لرسالة">
+            <svg viewBox="0 0 420 460" class="teddy__svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="tdBody" cx=".35" cy=".25" r=".9">
+                  <stop offset="0" stop-color="#FFE8F0" />
+                  <stop offset=".55" stop-color="#F7C3D6" />
+                  <stop offset="1" stop-color="#DE96B0" />
+                </radialGradient>
+                <radialGradient id="tdHead" cx=".35" cy=".22" r=".85">
+                  <stop offset="0" stop-color="#FFEFF5" />
+                  <stop offset=".55" stop-color="#F8C8DC" />
+                  <stop offset="1" stop-color="#E2A0B8" />
+                </radialGradient>
+                <radialGradient id="tdMuzzle" cx=".4" cy=".3" r=".8">
+                  <stop offset="0" stop-color="#FFF9FB" />
+                  <stop offset="1" stop-color="#FADDE8" />
+                </radialGradient>
+                <linearGradient id="tdHeart" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#F4A6C0" />
+                  <stop offset=".7" stop-color="#D96A8A" />
+                  <stop offset="1" stop-color="#B85C7A" />
+                </linearGradient>
+                <linearGradient id="tdBow" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#FBD6E3" />
+                  <stop offset="1" stop-color="#E38AA6" />
+                </linearGradient>
+                <filter id="tdShadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#B85C7A" flood-opacity=".22" />
+                </filter>
+              </defs>
+
+              <ellipse cx="210" cy="438" rx="128" ry="14" fill="#C97C93" opacity=".24" />
+
+              <g filter="url(#tdShadow)">
+                <!-- legs -->
+                <ellipse cx="146" cy="394" rx="46" ry="34" fill="#EFA9C2" />
+                <ellipse cx="274" cy="394" rx="46" ry="34" fill="#EFA9C2" />
+                <ellipse cx="146" cy="390" rx="27" ry="19" fill="#FFD9E6" />
+                <ellipse cx="274" cy="390" rx="27" ry="19" fill="#FFD9E6" />
+
+                <!-- body -->
+                <ellipse cx="210" cy="328" rx="102" ry="94" fill="url(#tdBody)" />
+                <ellipse cx="210" cy="340" rx="63" ry="58" fill="url(#tdMuzzle)" opacity=".92" />
+
+                <!-- arms -->
+                <g class="teddy__arm teddy__arm--l">
+                  <ellipse cx="106" cy="310" rx="30" ry="54" fill="#F0AFC7" transform="rotate(18 106 310)" />
+                  <ellipse cx="96" cy="352" rx="24" ry="21" fill="#FFD9E6" />
+                </g>
+                <g class="teddy__arm teddy__arm--r">
+                  <ellipse cx="314" cy="300" rx="30" ry="54" fill="#F0AFC7" transform="rotate(-20 314 300)" />
+                  <ellipse cx="328" cy="342" rx="24" ry="21" fill="#FFD9E6" />
+                </g>
+
+                <!-- head -->
+                <circle cx="128" cy="126" r="39" fill="#EFA9C2" />
+                <circle cx="128" cy="126" r="23" fill="#FFD6E4" />
+                <circle cx="292" cy="126" r="39" fill="#EFA9C2" />
+                <circle cx="292" cy="126" r="23" fill="#FFD6E4" />
+                <circle cx="210" cy="180" r="100" fill="url(#tdHead)" />
+
+                <!-- face -->
+                <ellipse cx="210" cy="212" rx="57" ry="45" fill="url(#tdMuzzle)" />
+                <ellipse cx="176" cy="170" rx="10" ry="11.5" fill="#6E3446" />
+                <ellipse cx="244" cy="170" rx="10" ry="11.5" fill="#6E3446" />
+                <circle cx="179" cy="166" r="3.2" fill="#fff" />
+                <circle cx="247" cy="166" r="3.2" fill="#fff" />
+                <ellipse cx="142" cy="196" rx="16" ry="10" fill="#F18FAD" opacity=".45" />
+                <ellipse cx="278" cy="196" rx="16" ry="10" fill="#F18FAD" opacity=".45" />
+                <path d="M210 196c-9 0-15 4.5-15 9.5 0 4.4 5.3 7.5 15 7.5s15-3.1 15-7.5c0-5-6-9.5-15-9.5Z" fill="#B85C7A" />
+                <path d="M210 213v7" stroke="#B85C7A" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M210 220c-3 6-11 6.5-15 2" stroke="#B85C7A" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                <path d="M210 220c3 6 11 6.5 15 2" stroke="#B85C7A" stroke-width="2.4" stroke-linecap="round" fill="none" />
+
+                <!-- bow -->
+                <g class="teddy__bow">
+                  <path d="M210 84c-26-24-60-22-64-2-4 20 28 27 60 16Z" fill="url(#tdBow)" />
+                  <path d="M210 84c26-24 60-22 64-2 4 20-28 27-60 16Z" fill="url(#tdBow)" />
+                  <circle cx="210" cy="88" r="14" fill="#E38AA6" />
+                  <circle cx="206" cy="84" r="4.4" fill="#FFE3ED" opacity=".8" />
+                </g>
+
+                <!-- heart held -->
+                <g class="teddy__heart">
+                  <path d="M210 320c-17-24-54-21-54 8 0 22 37 37 54 50 17-13 54-28 54-50 0-29-37-32-54-8Z" fill="url(#tdHeart)" />
+                  <path d="M180 330c5-8 14-10 20-6" stroke="#fff" stroke-opacity=".65" stroke-width="3.4" fill="none" stroke-linecap="round" />
+                </g>
+              </g>
+            </svg>
+          </button>
+
+          <p class="teddy__hint" id="teddyHint" data-bind="teddy.hint">دوسي على دبدوب… عنده كلام ليكي.</p>
+        </div>
+      </section>
+
+      <!-- ===== البداية ===== -->
+      <section class="section section--finale" id="finale" aria-labelledby="finaleLine">
+        <div class="finale__roses" aria-hidden="true">
+          <span class="finale__rose finale__rose--1" data-rose></span>
+          <span class="finale__rose finale__rose--2" data-rose></span>
+          <span class="finale__rose finale__rose--3" data-rose></span>
+          <span class="finale__rose finale__rose--4" data-rose></span>
+        </div>
+        <span class="finale__bf" data-butterfly aria-hidden="true"></span>
+
+        <div class="finale__stage reveal">
+          <canvas class="finale__canvas" id="heartCanvas" aria-hidden="true"></canvas>
+          <div class="finale__names" id="finaleNames">
+            <span data-bind="couple.first">Adham</span>
+            <i aria-hidden="true">♥</i>
+            <span data-bind="couple.second">Rahma</span>
+            <small>OUR LITTLE WORLD</small>
+          </div>
+        </div>
+
+        <p class="eyebrow reveal" data-bind="finale.kicker">I'M SORRY…</p>
+        <h2 class="finale__line reveal" id="finaleLine" data-bind="finale.line">
+          مش كل حكاية لازم تكمل بنفس الشكل… بس كل حكاية محتاجة قلب يعرف يرجع.
+        </h2>
+        <button class="btn btn--primary btn--lg reveal" id="finaleBtn" type="button" data-bind="finale.cta">
+          آخر مفاجأة ليكي ❤️
+        </button>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer__bf" data-butterfly aria-hidden="true"></span>
+      <p class="footer__name">ADHAM &amp; RAHMA <span>·</span> OUR LITTLE WORLD</p>
+      <p class="footer__made">صُنع بكل الحب بواسطة <strong data-bind="app.brand">Adham &amp; Rahma</strong></p>
+      <p class="footer__sig" data-bind="app.signature">Every Memory Has Its Own Signature.</p>
+    </footer>
+
+    <nav class="dock" aria-label="اختصارات سريعة">
+      <a href="#hero" data-dock="hero" aria-label="البداية" class="is-active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-4-3-8-6-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 4-4 7-8 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>البداية</span>
+      </a>
+      <a href="#time" data-dock="time" aria-label="وقتنا">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>وقتنا</span>
+      </a>
+      <a href="#memories" data-dock="memories" aria-label="ذكرياتنا">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.5l1.5-2h5L16 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>ذكرياتنا</span>
+      </a>
+      <a href="#journey" data-dock="journey" aria-label="خريطتنا">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span>البداية</span>
+      </a>
+      <a href="#quiz" data-dock="quiz" aria-label="لعبتنا">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1.4 4.2L21 10l-3.4 3.4.8 4.8L14 16l-4.4 2.2.8-4.8L7 10l4.6-1.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>لعبتنا</span>
+      </a>
+      <a href="#finale" data-dock="finale" aria-label="الخاتمة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-4-3-8-6-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 4-4 7-8 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v4M10 11.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>البداية</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- ============ الذكرى المكبرة ============ -->
+  <div class="modal" id="memoryModal" role="dialog" aria-modal="true" aria-labelledby="memoryTitle" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__card">
+      <button class="modal__close" id="memoryClose" type="button" aria-label="إغلاق الذكرى">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="modal__photo">
+        <img id="memoryImg" src="" alt="" />
+        <span class="modal__tape" aria-hidden="true"></span>
+      </div>
+      <div class="modal__body">
+        <span class="modal__date" id="memoryDate"></span>
+        <h3 id="memoryTitle"></h3>
+        <p class="modal__caption" id="memoryCaption"></p>
+        <p class="modal__story" id="memoryStory"></p>
+        <p class="modal__sig" data-bind="app.signature">Every Memory Has Its Own Signature.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ الخاتمة السينمائية ============ -->
+  <div class="finale-overlay" id="finaleOverlay" role="dialog" aria-modal="true" aria-labelledby="finaleTitle" aria-hidden="true">
+    <div class="finale-overlay__bg" aria-hidden="true"></div>
+    <div class="finale-overlay__scroll">
+      <article class="finale-letter">
+        <button class="finale-letter__close" id="finaleClose" type="button" aria-label="رجوع للحكاية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <span class="finale-letter__rose finale-letter__rose--a" data-rose aria-hidden="true"></span>
+        <span class="finale-letter__rose finale-letter__rose--b" data-rose aria-hidden="true"></span>
+        <p class="eyebrow">THE LAST SURPRISE</p>
+        <h2 class="finale-letter__title" id="finaleTitle" data-bind="finale.title">آخر حاجة… اعتذار من قلبي</h2>
+        <div class="finale-letter__body" id="finaleBody" aria-live="polite"></div>
+        <div class="finale-letter__heart" aria-hidden="true">
+          <svg viewBox="0 0 120 110">
+            <defs>
+              <linearGradient id="finaleHeartG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FBD3E1" />
+                <stop offset=".55" stop-color="#EF9DBC" />
+                <stop offset="1" stop-color="#B85C7A" />
+              </linearGradient>
+            </defs>
+            <path d="M60 103C35 85 10 63 10 39 10 21 24 9 40 9c11 0 17 6 20 12 3-6 9-12 20-12 16 0 30 12 30 30 0 24-25 46-50 64Z" fill="url(#finaleHeartG)" />
+            <ellipse cx="38" cy="32" rx="12" ry="7" fill="#fff" opacity=".38" transform="rotate(-22 38 32)" />
+          </svg>
+        </div>
+        <p class="finale-letter__last" data-bind="finale.lastLine">آسف من قلبي… ووعدي إنك دايمًا هتلاقيني جنبك. ❤️</p>
+        <button class="btn btn--primary" id="restartBtn" type="button" data-bind="finale.restartLabel">نرجع للحكاية؟</button>
+        <p class="finale-letter__brand">
+          <span data-bind="app.brand">Adham &amp; Rahma</span>
+          <span>·</span>
+          <span data-bind="app.signature">Every Memory Has Its Own Signature.</span>
+        </p>
+      </article>
+    </div>
+  </div>
+
+  <!-- ============ أدوات مساعدة ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <span class="curtain__panel curtain__panel--top"></span>
+    <span class="curtain__panel curtain__panel--bottom"></span>
+    <span class="curtain__butterfly" data-butterfly></span>
+  </div>
+
+  <script src="js/config.js?v=13"></script>
+  <script src="js/firebase-config.js?v=13"></script>
+  <script src="js/firebase.js?v=13"></script>
+  <script src="js/store.js?v=13"></script>
+  <script src="js/effects.js?v=13"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
+  <script src="js/admin.js?v=13"></script>
+</body>
+</html>

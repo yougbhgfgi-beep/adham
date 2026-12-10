@@ -1,0 +1,544 @@
+/* ============================================================
+   CONTENT STORE — يجمع بيانات الموقع من الباك-إند (إن وُجد)
+   أو من ذاكرة المتصفح (وضع الملفات الثابتة).
+   ============================================================ */
+
+window.ContentStore = (function () {
+  "use strict";
+
+  const LS_DRAFT = "basma:draft:v1";
+  const LS_PUB = "basma:published:v1";
+  const LS_HASH = "basma:adminhash:v1";
+  const DEFAULT_ADMIN_HASH = "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"; // "1"
+  const DEFAULT_PASSWORD = "1";
+
+  const cfg = window.CONFIG;
+  const ORIGINAL = clone(cfg);
+  const FB = window.FirebaseStore || null;
+  const state = {
+    mode: "local",
+    isPreview: /(?:\?|&)preview=1/.test(location.search),
+    draft: null,
+    published: null,
+    dirty: false,
+    admin: false,
+    adminEmail: "",
+    firebaseError: null,
+  };
+
+  /* ---------- helpers ---------- */
+  function clone(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+
+  function isObj(v) {
+    return v && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function deepMerge(base, patch) {
+    if (!isObj(patch)) return base;
+    Object.keys(patch).forEach((key) => {
+      const value = patch[key];
+      if (isObj(value) && isObj(base[key])) deepMerge(base[key], value);
+      else base[key] = value;
+    });
+    return base;
+  }
+
+  function getPath(obj, path) {
+    return String(path)
+      .split(".")
+      .reduce((o, k) => (o == null ? o : o[k]), obj);
+  }
+
+  function readJSON(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      console.warn("Storage full", e);
+      return false;
+    }
+  }
+
+  function hasServer() {
+    return state.mode === "server";
+  }
+
+  function hasFirebase() {
+    return state.mode === "firebase";
+  }
+
+  function withTimeout(promise, ms, label) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error((label || "operation") + " timeout")), ms);
+      promise.then(
+        (value) => { clearTimeout(timer); resolve(value); },
+        (err) => { clearTimeout(timer); reject(err); }
+      );
+    });
+  }
+
+  function firebaseAvailable() {
+    if (window.FIREBASE_ENABLED === false) return false;
+    return !!(FB && FB.configured());
+  }
+
+  async function request(path, options) {
+    const res = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (e) {
+      data = null;
+    }
+    if (!res.ok) {
+      const err = new Error((data && data.error) || "request failed");
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data || {};
+  }
+
+  /* ---------- theme & sections ---------- */
+  const THEME_VARS = {
+    babyPink: "--baby-pink",
+    softRose: "--soft-rose",
+    blush: "--blush",
+    pearl: "--pearl",
+    roseGold: "--rose-gold",
+    deepRose: "--deep-rose",
+    ink: "--ink",
+    bgFrom: "--bg-from",
+    bgTo: "--bg-to",
+  };
+
+  function applyTheme() {
+    const theme = cfg.theme || {};
+    const root = document.documentElement;
+    Object.keys(THEME_VARS).forEach((key) => {
+      if (theme[key]) root.style.setProperty(THEME_VARS[key], theme[key]);
+    });
+  }
+
+  function ensureCustomSections() {
+    const main = document.getElementById("main");
+    if (!main) return;
+    main.querySelectorAll("[data-custom-section]").forEach((el) => el.remove());
+    (cfg.customSections || []).forEach((sec, i) => {
+      if (!sec || sec.visible === false) return;
+      const el = document.createElement("section");
+      el.className = "section section--custom";
+      el.id = sec.id || "custom-" + i;
+      el.setAttribute("data-custom-section", "");
+      const wrap = document.createElement("div");
+      wrap.className = "section__head reveal";
+      const kicker = document.createElement("p");
+      kicker.className = "eyebrow";
+      kicker.textContent = sec.kicker || "OUR STORY";
+      const title = document.createElement("h2");
+      title.className = "section__title";
+      title.textContent = sec.title || "قسم جديد";
+      wrap.append(kicker, title);
+      if (sec.text) {
+        const p = document.createElement("p");
+        p.className = "section__lede";
+        p.textContent = sec.text;
+        wrap.appendChild(p);
+      }
+      const card = document.createElement("div");
+      card.className = "glass custom-card reveal";
+      card.textContent = sec.content || "";
+      el.append(wrap, card);
+
+      const images = ((cfg.memories && cfg.memories.items) || []).filter(
+        (m) => m && m.image && m.section === sec.id
+      );
+      if (images.length) {
+        const grid = document.createElement("div");
+        grid.className = "custom-gallery";
+        images.forEach((m) => {
+          const fig = document.createElement("figure");
+          fig.className = "custom-gallery__item";
+          const img = document.createElement("img");
+          img.src = m.image;
+          img.alt = m.alt || m.title || "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          fig.appendChild(img);
+          if (m.title) {
+            const cap = document.createElement("figcaption");
+            cap.textContent = m.title;
+            fig.appendChild(cap);
+          }
+          grid.appendChild(fig);
+        });
+        el.appendChild(grid);
+      }
+
+      main.appendChild(el);
+    });
+  }
+
+  function applySections() {
+    const main = document.getElementById("main");
+    if (!main) return;
+    ensureCustomSections();
+    const list = cfg.sections || [];
+    list.forEach((sec) => {
+      if (!sec || !sec.id) return;
+      const el = document.getElementById(sec.id);
+      if (!el) return;
+      el.style.display = sec.visible === false ? "none" : "";
+      main.appendChild(el);
+    });
+    list.forEach((sec) => {
+      document.querySelectorAll('a[href="#' + sec.id + '"]').forEach((a) => {
+        a.style.display = sec.visible === false ? "none" : "";
+      });
+    });
+  }
+
+  /* ---------- load ---------- */
+  function mergeIntoConfig(content) {
+    if (!isObj(content)) return;
+    deepMerge(cfg, clone(content));
+  }
+
+  async function detectMode() {
+    if (location.protocol === "file:") return "local";
+    try {
+      const res = await fetch("api/content", { cache: "no-store" });
+      if (res.ok) {
+        const type = res.headers.get("content-type") || "";
+        if (type.includes("application/json")) return "server";
+      }
+    } catch (e) {
+      /* static hosting */
+    }
+    return "local";
+  }
+
+  async function init() {
+    const override = new URLSearchParams(location.search).get("mode");
+    let publicContent = null;
+    let firebaseReady = false;
+
+    /* Firebase أولًا لو الإعدادات موجودة، إلا لو فيه ?mode=server|local */
+    if (override === "local") {
+      state.mode = "local";
+    } else if (override === "server") {
+      state.mode = "server";
+    } else if (firebaseAvailable() && location.protocol !== "file:") {
+      try {
+        await withTimeout(FB.connect(), 14000, "Firebase connect");
+        firebaseReady = true;
+        state.mode = "firebase";
+      } catch (e) {
+        state.firebaseError = e;
+        console.warn("Firebase غير متاح — هيتم الرجوع لوضع السيرفر/المتصفح.", e);
+      }
+    }
+
+    if (!firebaseReady && !override) state.mode = await detectMode();
+
+    if (state.mode === "firebase") {
+      try {
+        publicContent = await withTimeout(FB.getPublished(), 10000, "Firebase read");
+      } catch (e) {
+        state.firebaseError = state.firebaseError || e;
+        console.warn("تعذّر قراءة محتوى Firebase — هيتم استخدام البيانات الافتراضية.", e);
+        publicContent = null;
+      }
+    } else if (state.mode === "server") {
+      try {
+        const data = await request("api/content", { cache: "no-store" });
+        publicContent = data.content || null;
+      } catch (e) {
+        state.mode = "local";
+      }
+    }
+
+    if (state.mode === "local") {
+      publicContent = readJSON(LS_PUB);
+      state.draft = readJSON(LS_DRAFT);
+    }
+
+    state.published = publicContent;
+
+    if (state.isPreview) {
+      let preview = null;
+      if (state.mode === "firebase") {
+        if (FB.currentUser()) {
+          try {
+            preview = await withTimeout(FB.getDraft(), 10000, "Firebase draft");
+          } catch (e) {
+            preview = null;
+          }
+        }
+      } else if (state.mode === "server") {
+        try {
+          const data = await request("api/admin/draft");
+          preview = data.content || null;
+        } catch (e) {
+          preview = null;
+        }
+      }
+      if (!preview) preview = state.draft || publicContent;
+      mergeIntoConfig(preview);
+    } else {
+      mergeIntoConfig(publicContent);
+    }
+
+    applyTheme();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applySections, { once: true });
+    } else {
+      applySections();
+    }
+  }
+
+  /* ---------- admin API ---------- */
+  async function sha256(text) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+    return "fnv:" + fnv1a(text);
+  }
+
+  function fnv1a(text) {
+    let h = 0x811c9dc5;
+    const str = "basma:" + String(text);
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ("00000000" + h.toString(16)).slice(-8);
+  }
+
+  async function passwordMatches(password, stored) {
+    if (!stored) return String(password) === DEFAULT_PASSWORD;
+    const candidates = ["fnv:" + fnv1a(password)];
+    if (window.crypto && crypto.subtle) candidates.push(await sha256(password));
+    return candidates.includes(stored);
+  }
+
+  async function login(password, email) {
+    if (hasFirebase()) {
+      const data = await FB.signIn(email, password);
+      state.admin = true;
+      state.adminEmail = data.email || String(email || "");
+      sessionStorage.setItem("basma:admin", "1");
+      return data;
+    }
+    if (hasServer()) {
+      const data = await request("api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      state.admin = true;
+      return data;
+    }
+    const saved = localStorage.getItem(LS_HASH) || null;
+    const ok = String(password) === DEFAULT_PASSWORD || await passwordMatches(String(password), saved);
+    if (!ok) {
+      const err = new Error("wrong password");
+      err.status = 401;
+      throw err;
+    }
+    state.admin = true;
+    sessionStorage.setItem("basma:admin", "1");
+    if (!saved) localStorage.setItem(LS_HASH, await sha256(String(password)));
+    return { ok: true };
+  }
+
+  async function logout() {
+    state.admin = false;
+    state.adminEmail = "";
+    sessionStorage.removeItem("basma:admin");
+    if (hasFirebase()) {
+      await FB.signOut();
+      return;
+    }
+    if (hasServer()) {
+      try {
+        await request("api/admin/logout", { method: "POST" });
+      } catch (e) {
+        /* ignore */
+      }
+    }
+  }
+
+  async function loadDraft() {
+    if (hasFirebase()) {
+      return FB.getDraft();
+    }
+    if (hasServer()) {
+      const data = await request("api/admin/draft");
+      return data.content || null;
+    }
+    return readJSON(LS_DRAFT);
+  }
+
+  async function save(content, publish) {
+    if (hasFirebase()) {
+      if (publish) await FB.publish(content);
+      else await FB.saveDraft(content);
+      state.draft = clone(content);
+      if (publish) state.published = clone(content);
+      return { ok: true, savedAt: Date.now(), mode: "firebase", published: !!publish };
+    }
+    if (hasServer()) {
+      const data = await request("api/admin/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: content, publish: !!publish }),
+      });
+      if (publish) {
+        state.published = clone(content);
+        state.draft = clone(content);
+      }
+      return data;
+    }
+    const ok = writeJSON(LS_DRAFT, content);
+    if (!ok) throw new Error("مساحة التخزين في المتصفح اتملّت. امسحي صور كبيرة أو شغّلي السيرفر.");
+    if (publish) {
+      writeJSON(LS_PUB, content);
+      state.published = clone(content);
+    }
+    state.draft = clone(content);
+    return { ok: true, savedAt: Date.now(), mode: "local" };
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    if (hasFirebase()) {
+      return FB.changePassword(currentPassword, newPassword);
+    }
+    if (hasServer()) {
+      return request("api/admin/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current: currentPassword, next: newPassword }),
+      });
+    }
+    const saved = localStorage.getItem(LS_HASH) || null;
+    const ok = await passwordMatches(String(currentPassword), saved);
+    if (!ok) {
+      const err = new Error("wrong password");
+      err.status = 401;
+      throw err;
+    }
+    localStorage.setItem(LS_HASH, await sha256(String(newPassword)));
+    return { ok: true };
+  }
+
+  async function upload(file) {
+    if (hasFirebase()) {
+      return FB.upload(file);
+    }
+    if (hasServer()) {
+      const data = await request("api/upload?name=" + encodeURIComponent(file.name), {
+        method: "POST",
+        headers: { "Content-Type": file.type || "application/octet-stream" },
+        body: file,
+      });
+      return data.url;
+    }
+    if (file.size > 1.6 * 1024 * 1024) {
+      const err = new Error("الملف كبير على وضع التخزين المحلي (الحد ~1.5MB). شغّلي السيرفر لرفع الملفات الكبيرة.");
+      throw err;
+    }
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("فشل قراءة الملف"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function createAdmin(email, password) {
+    if (!hasFirebase()) {
+      const err = new Error("إنشاء حساب الأدمن متاح في وضع Firebase بس.");
+      throw err;
+    }
+    const data = await FB.createAdmin(email, password);
+    state.admin = true;
+    state.adminEmail = data.email || String(email || "");
+    sessionStorage.setItem("basma:admin", "1");
+    return data;
+  }
+
+  async function canSetupAdmin() {
+    if (!hasFirebase()) return false;
+    try {
+      return await FB.canSetup();
+    } catch (e) {
+      state.firebaseError = state.firebaseError || e;
+      return false;
+    }
+  }
+
+  async function deleteFile(url) {
+    if (hasFirebase()) {
+      await FB.removeByUrl(url);
+      return { ok: true };
+    }
+    if (hasServer() && url && /^\/?uploads\//.test(url)) {
+      return request("api/admin/file?url=" + encodeURIComponent(url), { method: "DELETE" });
+    }
+    return { ok: true };
+  }
+
+  const ready = init().catch((err) => {
+    console.error("ContentStore init failed", err);
+    applyTheme();
+  });
+
+  return {
+    ready,
+    state,
+    get mode() {
+      return state.mode;
+    },
+    get isPreview() {
+      return state.isPreview;
+    },
+    get isFirebase() {
+      return hasFirebase();
+    },
+    get isAdmin() {
+      if (hasFirebase()) return !!FB.currentUser();
+      return state.admin || sessionStorage.getItem("basma:admin") === "1";
+    },
+    cfg,
+    clone,
+    getPath,
+    deepMerge,
+    applyTheme,
+    applySections,
+    login,
+    createAdmin,
+    logout,
+    loadDraft,
+    save,
+    changePassword,
+    upload,
+    deleteFile,
+    canSetupAdmin,
+    defaults: () => clone(ORIGINAL),
+  };
+})();

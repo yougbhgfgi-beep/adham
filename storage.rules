@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// ============================================================
+//  قواعد Storage — مجلد uploads فقط
+//  القراءة عامة (الصور/الأغاني/الفيديوهات في الموقع).
+//  الكتابة والحذف للأدمن فقط (نفس adminUid في Firestore).
+// ============================================================
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/site/meta).data.adminUid == request.auth.uid;
+    }
+
+    match /uploads/{allPaths=**} {
+      allow read: if true;
+      allow write, delete: if isAdmin();
+    }
+  }
+}

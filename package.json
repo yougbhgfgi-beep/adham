@@ -1,0 +1,13 @@
+{
+  "name": "basma-love-site",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Adham & Rahma — romantic interactive site with hidden admin CMS",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
