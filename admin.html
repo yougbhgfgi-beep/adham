@@ -29,18 +29,9 @@
 </head>
 <body>
   <div class="box">
-    <div id="loginSection">
-      <h1>تسجيل دخول الأدمن</h1>
-      <label for="passwordInput">كلمة المرور</label>
-      <input type="password" id="passwordInput" value="1" autocomplete="current-password" />
-      <button class="primary" id="loginBtn">دخول</button>
-      <div id="loginMsg" class="status"></div>
-    </div>
-
-    <div id="panelSection" class="hidden">
+    <div id="panelSection">
       <div class="top">
         <h2>إدارة محتوى الموقع</h2>
-        <button class="secondary" id="logoutBtn">تسجيل خروج</button>
       </div>
 
       <label for="heroTitle">العنوان الرئيسي</label>
@@ -79,9 +70,7 @@
   <script>
     const LS_DRAFT = "basma:draft:v1";
     const LS_PUB = "basma:published:v1";
-    const loginSection = document.getElementById("loginSection");
     const panelSection = document.getElementById("panelSection");
-    const loginMsg = document.getElementById("loginMsg");
     const panelMsg = document.getElementById("panelMsg");
     let images = [];
     let audios = [];
@@ -114,36 +103,6 @@
       audios = Array.isArray(data.music?.tracks) ? data.music.tracks.map(t => t.url).filter(Boolean) : [];
       renderLists();
     }
-
-    document.getElementById("loginBtn").addEventListener("click", () => {
-      loginStandalone();
-    });
-
-    document.getElementById("passwordInput").addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        loginStandalone();
-      }
-    });
-
-    function loginStandalone() {
-      const password = document.getElementById("passwordInput").value;
-      if (password === "1") {
-        sessionStorage.setItem("basma:admin", "1");
-        loginSection.classList.add("hidden");
-        panelSection.classList.remove("hidden");
-        loadContent();
-      } else {
-        showMsg(loginMsg, "كلمة المرور غلط. كلمة المرور هي 1.", false);
-      }
-    }
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("basma:admin");
-      panelSection.classList.add("hidden");
-      loginSection.classList.remove("hidden");
-      document.getElementById("passwordInput").value = "1";
-    });
 
     document.getElementById("addImageBtn").addEventListener("click", () => {
       const input = document.getElementById("imageUrlInput");
@@ -182,11 +141,7 @@
       showMsg(panelMsg, "تم الحفظ والنشر بنجاح! افتح الموقع وشوف التحديث.", true);
     });
 
-    if (sessionStorage.getItem("basma:admin") === "1") {
-      loginSection.classList.add("hidden");
-      panelSection.classList.remove("hidden");
-      loadContent();
-    }
+    loadContent();
   </script>
 </body>
 </html>

@@ -174,23 +174,9 @@
   /* ---------- open / close ---------- */
   async function showLogin() {
     root.hidden = false;
-    els.shell.hidden = true;
-    els.login.hidden = false;
-    els.loginMsg.textContent = "";
-    els.loginBtn.disabled = false;
-    els.pw.value = "1";
-    els.email.value = "admin@gooo.com";
-    els.email.hidden = false;
-    els.emailGap.hidden = false;
-    els.setupBtn.hidden = true;
-    els.loginHint.innerHTML = "مساحة خاصة بإدارة الموقع.<br>ادخل إيميل وباسورد حساب الأدمن Firebase.";
-    els.pw.placeholder = "باسورد الأدمن Firebase";
     document.body.classList.add("admin-open");
-
     try { await CS.ready; } catch (e) { /* ignore */ }
-    setTimeout(() => {
-      els.email.focus({ preventScroll: true });
-    }, 80);
+    await openPanel();
   }
 
   async function closePanel(logout) {
@@ -275,6 +261,7 @@
 
   async function openPanel() {
     els.login.hidden = true;
+    els.login.style.display = "none";
     els.shell.hidden = false;
     S.serverMode = CS.mode === "server";
     S.firebaseMode = CS.mode === "firebase";
