@@ -270,8 +270,8 @@ window.ContentStore = (function () {
     }
 
     if (state.mode === "local") {
-      publicContent = readJSON(LS_PUB);
-      state.draft = readJSON(LS_DRAFT);
+      publicContent = await resolveMediaUrls(readJSON(LS_PUB));
+      state.draft = await resolveMediaUrls(readJSON(LS_DRAFT));
     }
 
     state.published = publicContent;
@@ -458,16 +458,9 @@ window.ContentStore = (function () {
       });
       return data.url;
     }
-    if (file.size > 1.6 * 1024 * 1024) {
-      const err = new Error("الملف كبير على وضع التخزين المحلي (الحد ~1.5MB). شغّلي السيرفر لرفع الملفات الكبيرة.");
-      throw err;
-    }
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error("فشل قراءة الملف"));
-      reader.readAsDataURL(file);
-    });
+    const key = "media-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    await putMedia(key, file);
+    return "idb://" + key;
   }
 
   async function createAdmin(email, password) {
@@ -507,6 +500,58 @@ window.ContentStore = (function () {
     console.error("ContentStore init failed", err);
     applyTheme();
   });
+
+  const IDB_NAME = "basma-media-v1";
+  const IDB_STORE = "files";
+
+  function openMediaDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("IndexedDB غير مدعوم على هذا المتصفح"));
+      const request = indexedDB.open(IDB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("تعذّر فتح تخزين الملفات"));
+    });
+  }
+
+  async function putMedia(key, blob) {
+    const db = await openMediaDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(blob, key);
+      tx.oncomplete = () => resolve(key);
+      tx.onerror = () => reject(tx.error || new Error("تعذّر حفظ الملف"));
+    });
+  }
+
+  async function getMedia(key) {
+    const db = await openMediaDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const request = tx.objectStore(IDB_STORE).get(key);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error("تعذّر قراءة الملف"));
+    });
+  }
+
+  async function resolveMediaUrls(value) {
+    if (typeof value === "string") {
+      if (!value.startsWith("idb://")) return value;
+      const blob = await getMedia(value.slice(6));
+      return blob ? URL.createObjectURL(blob) : "";
+    }
+    if (Array.isArray(value)) {
+      for (let i = 0; i < value.length; i++) value[i] = await resolveMediaUrls(value[i]);
+      return value;
+    }
+    if (isObj(value)) {
+      for (const key of Object.keys(value)) value[key] = await resolveMediaUrls(value[key]);
+    }
+    return value;
+  }
 
   return {
     ready,

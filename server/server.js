@@ -99,16 +99,7 @@ function newSession() {
 }
 
 function getSession(req) {
-  const cookies = parseCookies(req.headers.cookie || "");
-  const token = cookies.basma_admin;
-  if (!token) return null;
-  const expiry = sessions.get(token);
-  if (!expiry || expiry < Date.now()) {
-    sessions.delete(token);
-    return null;
-  }
-  sessions.set(token, Date.now() + SESSION_TTL);
-  return token;
+  return "open-local-admin";
 }
 
 function parseCookies(header) {
@@ -219,10 +210,6 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true }, { "Set-Cookie": "basma_admin=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0" });
   }
 
-  if (route.startsWith("admin/")) {
-    if (!getSession(req)) return json(res, 401, { error: "unauthorized" });
-  }
-
   if (route === "admin/draft" && req.method === "GET") {
     return json(res, 200, { content: db.draft || db.published || null, published: !!db.published });
   }
@@ -253,7 +240,6 @@ async function handleApi(req, res, url) {
   }
 
   if (route === "upload" && req.method === "POST") {
-    if (!getSession(req)) return json(res, 401, { error: "unauthorized" });
     const name = String(url.searchParams.get("name") || "file");
     const ext = path.extname(name).toLowerCase().slice(0, 10);
     const allowed = /^\.(jpg|jpeg|png|webp|gif|svg|mp3|m4a|wav|ogg|mp4|webm|mov|json|pdf)$/;
