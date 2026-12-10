@@ -547,12 +547,20 @@ window.ContentStore = (function () {
         body: file
       });
       if (!res.ok) {
-        let message = "تعذّر رفع الملف إلى Supabase Storage";
+        let storageError = "تعذّر رفع الملف إلى Supabase Storage";
         try {
           const data = await res.json();
-          message = data.message || data.error || message;
+          storageError = data.message || data.error || storageError;
         } catch (e) {}
-        throw new Error(message);
+
+        const dataUrl = /^image\//.test(file.type || "")
+          ? await imageToDataUrl(file)
+          : await fileToDataUrl(file);
+        if (!dataUrl) throw new Error(storageError);
+        if (dataUrl.length > 7 * 1024 * 1024) {
+          throw new Error("الملف كبير جدًا للحفظ مباشرة. شغّل setup Supabase Storage أو استخدم ملفًا أصغر من 5 ميجابايت.");
+        }
+        return dataUrl;
       }
       return base + "/storage/v1/object/public/media/" + path;
     }
@@ -734,6 +742,37 @@ window.ContentStore = (function () {
       return deleteMedia(url.slice(6));
     }
     return Promise.resolve(true);
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("تعذّر قراءة الملف من الجهاز"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function imageToDataUrl(file) {
+    if (!/^image\//.test(file.type || "") || typeof createImageBitmap !== "function") {
+      return fileToDataUrl(file);
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close && bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (!blob) return fileToDataUrl(file);
+      return fileToDataUrl(new File([blob], "image.jpg", { type: "image/jpeg" }));
+    } catch (e) {
+      return fileToDataUrl(file);
+    }
   }
 
   return {
