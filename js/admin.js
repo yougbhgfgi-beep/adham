@@ -150,7 +150,6 @@
   async function showLogin() {
     root.hidden = false;
     document.body.classList.add("admin-open");
-    try { await CS.ready; } catch (e) { /* ignore */ }
     await openPanel();
   }
 

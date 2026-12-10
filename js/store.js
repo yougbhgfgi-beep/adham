@@ -126,22 +126,43 @@ window.ContentStore = (function () {
 
   async function supabaseGet(key) {
     const base = String(window.SUPABASE_URL || "").replace(/\/$/, "");
-    const res = await fetch(base + "/rest/v1/site_content?key=eq." + encodeURIComponent(key) + "&select=content", {
-      headers: supabaseHeaders()
-    });
-    if (!res.ok) throw new Error("تعذّر قراءة البيانات من Supabase");
-    const rows = await res.json();
-    return Array.isArray(rows) && rows[0] ? rows[0].content : null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const res = await fetch(base + "/rest/v1/site_content?key=eq." + encodeURIComponent(key) + "&select=content", {
+        headers: supabaseHeaders(),
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error("تعذّر قراءة البيانات من Supabase");
+      const rows = await res.json();
+      return Array.isArray(rows) && rows[0] ? rows[0].content : null;
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new Error("انتهت مهلة الاتصال بـ Supabase");
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function supabaseSet(key, content) {
     const base = String(window.SUPABASE_URL || "").replace(/\/$/, "");
-    const res = await fetch(base + "/rest/v1/site_content?on_conflict=key", {
-      method: "POST",
-      headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
-      body: JSON.stringify([{ key, content, updated_at: new Date().toISOString() }])
-    });
-    if (!res.ok) throw new Error("تعذّر حفظ البيانات في Supabase");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(base + "/rest/v1/site_content?on_conflict=key", {
+        method: "POST",
+        headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify([{ key, content, updated_at: new Date().toISOString() }]),
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error("تعذّر حفظ البيانات في Supabase");
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new Error("انتهت مهلة الاتصال بـ Supabase");
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /* ---------- theme & sections ---------- */
