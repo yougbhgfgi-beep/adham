@@ -164,6 +164,17 @@
   }
   document.addEventListener("click", registerTap, true);
 
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      showLogin();
+    }
+  });
+
+  if (/([?&]admin=1(?:&|$)|#admin$)/.test(location.href)) {
+    setTimeout(showLogin, 300);
+  }
+
   /* ---------- open / close ---------- */
   async function showLogin() {
     root.hidden = false;
@@ -1217,7 +1228,7 @@
       a.download = "basma-content-" + new Date().toISOString().slice(0, 10) + ".json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    } else if (act === "import") {
+       } else if (act === "import") {
       openPicker("application/json", false, async (files) => {
         try {
           const text = await files[0].text();

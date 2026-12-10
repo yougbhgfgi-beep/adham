@@ -116,6 +116,17 @@
     }
 
     document.getElementById("loginBtn").addEventListener("click", () => {
+      loginStandalone();
+    });
+
+    document.getElementById("passwordInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loginStandalone();
+      }
+    });
+
+    function loginStandalone() {
       const password = document.getElementById("passwordInput").value;
       if (password === "1") {
         sessionStorage.setItem("basma:admin", "1");
@@ -125,7 +136,7 @@
       } else {
         showMsg(loginMsg, "كلمة المرور غلط. كلمة المرور هي 1.", false);
       }
-    });
+    }
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
       sessionStorage.removeItem("basma:admin");
