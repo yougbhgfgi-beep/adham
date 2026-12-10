@@ -1,6 +1,6 @@
-/* ============================================================
-   CONTENT STORE — يجمع بيانات الموقع من الباك-إند (إن وُجد)
-   أو من ذاكرة المتصفح (وضع الملفات الثابتة).
+﻿/* ============================================================
+   CONTENT STORE — يجمع بيانات الموقع من الباك-إند إن وُجد
+   أو من ذاكرة المتصفح في الوضع المحلي.
    ============================================================ */
 
 window.ContentStore = (function () {
@@ -246,7 +246,7 @@ window.ContentStore = (function () {
         state.mode = "firebase";
       } catch (e) {
         state.firebaseError = e;
-        console.warn("Firebase غير متاح — هيتم الرجوع لوضع السيرفر/المتصفح.", e);
+        console.warn("Firebase غير متاح — سيتم الرجوع لوضع السيرفر/المتصفح.", e);
       }
     }
 
@@ -257,7 +257,7 @@ window.ContentStore = (function () {
         publicContent = await withTimeout(FB.getPublished(), 10000, "Firebase read");
       } catch (e) {
         state.firebaseError = state.firebaseError || e;
-        console.warn("تعذّر قراءة محتوى Firebase — هيتم استخدام البيانات الافتراضية.", e);
+        console.warn("تعذّر قراءة محتوى Firebase — سيتم استخدام البيانات الافتراضية.", e);
         publicContent = null;
       }
     } else if (state.mode === "server") {
@@ -415,7 +415,7 @@ window.ContentStore = (function () {
       return data;
     }
     const ok = writeJSON(LS_DRAFT, content);
-    if (!ok) throw new Error("مساحة التخزين في المتصفح اتملّت. امسحي صور كبيرة أو شغّلي السيرفر.");
+    if (!ok) throw new Error("مساحة التخزين في المتصفح امتلت. امسحي ملفات كبيرة أو شغلي السيرفر.");
     if (publish) {
       writeJSON(LS_PUB, content);
       state.published = clone(content);
@@ -465,7 +465,7 @@ window.ContentStore = (function () {
 
   async function createAdmin(email, password) {
     if (!hasFirebase()) {
-      const err = new Error("إنشاء حساب الأدمن متاح في وضع Firebase بس.");
+      const err = new Error("إنشاء حساب الأدمن متاح في وضع Firebase فقط.");
       throw err;
     }
     const data = await FB.createAdmin(email, password);
@@ -517,13 +517,58 @@ window.ContentStore = (function () {
     });
   }
 
-  async function putMedia(key, blob) {
+  async function putMedia(key, file) {
     const db = await openMediaDB();
+
+    if (navigator.storage && typeof navigator.storage.persist === "function") {
+      try { await navigator.storage.persist(); } catch (e) { /* ignore */ }
+    }
+
+    let data;
+    try {
+      data = await file.arrayBuffer();
+    } catch (e) {
+      throw new Error("تعذّر قراءة الملف من الجهاز");
+    }
+
+    const record = {
+      data,
+      type: file.type || "application/octet-stream",
+      name: file.name || key,
+      size: data.byteLength
+    };
+
     return await new Promise((resolve, reject) => {
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(blob, key);
-      tx.oncomplete = () => resolve(key);
-      tx.onerror = () => reject(tx.error || new Error("تعذّر حفظ الملف"));
+      let tx;
+      try {
+        tx = db.transaction(IDB_STORE, "readwrite");
+        const request = tx.objectStore(IDB_STORE).put(record, key);
+        request.onerror = () => reject(request.error || new Error("تعذّر حفظ الملف في IndexedDB"));
+        tx.oncomplete = () => {
+          db.close();
+          resolve(key);
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error || new Error("تم إلغاء حفظ الملف"));
+        };
+        tx.onerror = () => {
+          db.close();
+          const err = tx.error;
+          if (err && (err.name === "QuotaExceededError" || /quota/i.test(err.message || ""))) {
+            reject(new Error("مساحة الجهاز غير كافية لحفظ الملف. حرر مساحة أو استخدم ملفًا أصغر."));
+          } else {
+            reject(new Error("تعذّر حفظ الملف في تخزين الجهاز"));
+          }
+        };
+      } catch (e) {
+        db.close();
+        if (e && e.name === "QuotaExceededError") {
+          reject(new Error("مساحة الجهاز غير كافية لحفظ الملف"));
+        } else {
+          reject(new Error("تعذّر فتح تخزين الملف للمكتبة"));
+        }
+      }
     });
   }
 
@@ -532,16 +577,41 @@ window.ContentStore = (function () {
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(IDB_STORE, "readonly");
       const request = tx.objectStore(IDB_STORE).get(key);
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error || new Error("تعذّر قراءة الملف"));
+      request.onsuccess = () => {
+        db.close();
+        resolve(request.result || null);
+      };
+      request.onerror = () => {
+        db.close();
+        reject(request.error || new Error("تعذّر قراءة الملف"));
+      };
+    });
+  }
+
+  async function deleteMedia(key) {
+    const db = await openMediaDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(true);
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error || new Error("تعذّر حذف الملف"));
+      };
     });
   }
 
   async function resolveMediaUrls(value) {
     if (typeof value === "string") {
       if (!value.startsWith("idb://")) return value;
-      const blob = await getMedia(value.slice(6));
-      return blob ? URL.createObjectURL(blob) : "";
+      const record = await getMedia(value.slice(6));
+      if (!record) return "";
+      if (record instanceof Blob) return URL.createObjectURL(record);
+      if (record.data) return URL.createObjectURL(new Blob([record.data], { type: record.type || "application/octet-stream" }));
+      return "";
     }
     if (Array.isArray(value)) {
       for (let i = 0; i < value.length; i++) value[i] = await resolveMediaUrls(value[i]);
@@ -553,37 +623,40 @@ window.ContentStore = (function () {
     return value;
   }
 
+  function deleteLocalMedia(url) {
+    if (typeof url === "string" && url.startsWith("idb://")) {
+      return deleteMedia(url.slice(6));
+    }
+    return Promise.resolve(true);
+  }
+
   return {
     ready,
     state,
-    get mode() {
-      return state.mode;
-    },
-    get isPreview() {
-      return state.isPreview;
-    },
-    get isFirebase() {
-      return hasFirebase();
-    },
-    get isAdmin() {
-      if (hasFirebase()) return !!FB.currentUser();
-      return state.admin || sessionStorage.getItem("basma:admin") === "1";
-    },
-    cfg,
+    get mode() { return state.mode; },
+    get isPreview() { return state.isPreview; },
+    get isAdmin() { return state.admin || sessionStorage.getItem("basma:admin") === "1"; },
+    get defaults() { return clone(ORIGINAL); },
+    get published() { return state.published; },
+    get draft() { return state.draft; },
     clone,
-    getPath,
     deepMerge,
-    applyTheme,
-    applySections,
+    getPath,
+    readJSON,
+    writeJSON,
+    init,
     login,
-    createAdmin,
     logout,
     loadDraft,
     save,
     changePassword,
     upload,
     deleteFile,
+    deleteLocalMedia,
+    createAdmin,
     canSetupAdmin,
-    defaults: () => clone(ORIGINAL),
+    resolveMediaUrls,
+    applyTheme
   };
 })();
+
